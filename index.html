@@ -168,6 +168,19 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .npanel{margin-top:10px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);padding:10px 12px;font-size:.85rem;line-height:1.45}
 .pp .npanel .nt-n{max-width:none}
 .pp .npanel .nhint{color:var(--color-fg-muted)}
+.pp .mtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.pp .mtiles:empty{min-height:140px}
+.pp .you-k{color:var(--you);font-weight:var(--cds-font-weight-medium)}
+.pp .mt{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pp .mt-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.pp .mt-m{font-family:var(--font-anthropic-serif);font-size:1.4rem;line-height:1.1}
+.pp .mt-n{font-size:.8rem;color:var(--color-fg-muted);text-align:right}
+.pp .mt-r{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:baseline;gap:8px;font-size:.875rem;font-variant-numeric:tabular-nums;padding-top:7px;border-top:1px solid var(--color-border-line)}
+.pp .mt-l{color:var(--color-fg-muted);font-size:.8rem}
+.pp .mt-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp .mt-v b{color:var(--you);font-weight:var(--cds-font-weight-medium);font-size:1.05rem}
+.pp .mt-p{color:var(--color-fg-muted)}
+.pp .mt-r .tag{font-size:.8rem;font-weight:var(--cds-font-weight-medium);color:var(--a,var(--color-fg-muted));text-align:right;white-space:nowrap}
 .pp .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--color-fg-muted);margin-bottom:6px}
 .pp .sw-me{background:var(--you)}
 .pp .sw-gap{opacity:.4}
@@ -206,11 +219,10 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
     <div class="cards" data-draw="gap-cards" data-source="gaps"></div>
   </section>
 
-  <section class="tiles" id="kpis">
-    <div class="tile"><span class="tl">You vs. peers</span><span class="big" data-draw="k-gap" data-source="summary" data-field="gap_pct" data-row="0">—</span><span class="cmp">Same nights, per night</span></div>
-    <div class="tile"><span class="tl">Your average</span><span class="big" data-draw="k-me" data-source="summary" data-field="my_avg" data-row="0">—</span><span class="cmp">Peers <span data-draw="k-peer" data-source="summary" data-field="peer_avg" data-row="0">—</span></span></div>
-    <div class="tile"><span class="tl">Your open nights</span><span class="big" data-draw="k-open" data-source="summary" data-field="my_open" data-row="0">—</span><span class="cmp">Peers <span data-draw="k-popen" data-source="summary" data-field="peer_open" data-row="0">—</span> on average</span></div>
-    <div class="tile"><span class="tl">Peers booked</span><span class="big" data-draw="k-pbook" data-source="summary" data-field="peer_booked_pct" data-row="0">—</span><span class="cmp">Of their next <span data-draw="k-horizon" data-source="summary" data-field="nights" data-row="0">—</span> nights</span></div>
+  <section id="kpis">
+    <h2>Month by month</h2>
+    <p class="sub">You against the typical peer, month by month, for the nights in the latest check. <b class="you-k">Blue</b> is you. Price compares the same nights, and booked nights count at their likely price. Open nights for peers are the average per house.</p>
+    <div class="mtiles" data-draw="month-tiles" data-source="monthsum"></div>
   </section>
 
   <section id="by-date">
@@ -511,6 +523,27 @@ dash.calc('status', {
   }
 });
 
+dash.calc('monthsum', {
+  title: 'You vs. the typical peer, by month',
+  description: 'For each month in the latest check: your average price per night against the peer median on the same nights (booked nights at their likely price), the share of nights booked, and open nights (peers: average per house).',
+  inputs: ['bydate'],
+  fn: (bydate) => {
+    const g = {};
+    for (const r of bydate) (g[r.night.slice(0, 7)] = g[r.night.slice(0, 7)] || []).push(r);
+    return Object.keys(g).sort().map((m) => {
+      const rs = g[m];
+      const pairs = rs.map((r) => ({ me: r.me_open ? r.mine_shown : r.mine_booked, pm: r.peer_median_shown })).filter((x) => x.me != null && x.pm != null);
+      const my = mean(pairs.map((x) => x.me)), pm = mean(pairs.map((x) => x.pm));
+      const slots = rs.reduce((a, r) => a + r.peers, 0), bk = rs.reduce((a, r) => a + r.peers_booked, 0), houses = Math.max(0, ...rs.map((r) => r.peers));
+      const myOpen = rs.filter((r) => r.me_open).length;
+      return { month: m, first_night: rs[0].night, last_night: rs[rs.length - 1].night, nights: rs.length, nights_compared: pairs.length,
+        my_price: my != null ? Math.round(my) : null, peer_price: pm != null ? Math.round(pm) : null, price_pct: my && pm ? Math.round((my / pm - 1) * 100) : null,
+        my_booked_pct: Math.round(((rs.length - myOpen) / rs.length) * 100), peer_booked_pct: slots ? Math.round((bk / slots) * 100) : null,
+        my_open: myOpen, peer_open: houses ? Math.round((slots - bk) / houses) : null };
+    });
+  }
+});
+
 dash.calc('summary', {
   title: 'Headline figures',
   description: 'Counts of reduce, keep and increase calls, your premium, averages and booking levels from the latest check.',
@@ -586,18 +619,42 @@ dash.draw('s-status', (box) => {
   if (!fresh) txt.appendChild(el('div', 'st-sub', 'The daily update is late. The calls below may be out of date.'));
   box.append(el('i', 'dot'), txt);
 });
+dash.draw('month-tiles', (box) => {
+  setYou();
+  const d = dash.data('monthsum'); box.replaceChildren();
+  if (d.status === 'error') { box.appendChild(el('div', 'empty', 'These figures could not load their data.')); return; }
+  if (d.status !== 'ok' || !d.data) return;
+  if (!d.data.length) { box.appendChild(el('div', 'empty', 'No nights in the latest check.')); return; }
+  const row = (label, you, peers, tag, cls) => {
+    const r = el('div', 'mt-r'), v = el('span', 'mt-v');
+    v.append(el('b', null, you), el('span', 'mt-p', ' vs ' + peers));
+    r.append(el('span', 'mt-l', label), v, el('span', 'tag' + (cls ? ' ' + cls : ''), tag || ''));
+    return r;
+  };
+  for (const r of d.data) {
+    const card = el('div', 'mt'), hd = el('div', 'mt-h');
+    const d1 = +r.first_night.slice(8), d2 = +r.last_night.slice(8), full = d1 === 1 && d2 === monthDays(r.month);
+    hd.append(el('span', 'mt-m', d3.utcFormat('%B')(P(r.month + '-01'))),
+      el('span', 'mt-n', (full ? '' : (d1 === d2 ? fmtDay(P(r.first_night)) : fmtDay(P(r.first_night)) + '–' + d2) + ' · ') + r.nights + (r.nights === 1 ? ' night' : ' nights')));
+    card.appendChild(hd);
+    const v = r.price_pct, cls = v == null ? '' : v > 3 ? 'a-reduce' : v < -3 ? 'a-increase' : 'a-keep';
+    card.appendChild(row('Price / night', r.my_price != null ? usd(r.my_price) : '–', r.peer_price != null ? usd(r.peer_price) : '–',
+      v == null ? 'no shared nights' : Math.abs(v) <= 3 ? signed(v) + ' · similar' : signed(v) + (v > 0 ? ' dearer' : ' cheaper'), cls));
+    const db = r.peer_booked_pct == null ? null : r.my_booked_pct - r.peer_booked_pct;
+    card.appendChild(row('Booked', r.my_booked_pct + '%', r.peer_booked_pct != null ? r.peer_booked_pct + '%' : '–',
+      db == null ? '' : db === 0 ? 'same' : (db > 0 ? '+' : '−') + Math.abs(db) + ' pts', null));
+    const dn = r.peer_open == null ? null : r.my_open - r.peer_open;
+    card.appendChild(row('Open nights', String(r.my_open), r.peer_open != null ? String(r.peer_open) : '–',
+      dn == null ? '' : dn === 0 ? 'same' : Math.abs(dn) + (dn > 0 ? ' more' : ' fewer'), null));
+    box.appendChild(card);
+  }
+});
+
 dash.draw('s-chips', (box) => {
   setYou(); const r = S(); box.replaceChildren(); if (!r) return;
   for (const a of ['reduce', 'keep', 'increase']) { if (!r[a]) continue; const c = el('span', 'chip a-' + a); c.append(el('i', 'dot'), document.createTextNode(r[a] + ' ' + ACT[a].toLowerCase())); box.appendChild(c); }
 });
-txt('k-gap', (r) => signed(r.gap_pct));
-txt('k-me', (r) => (r.my_avg == null ? '—' : usd(r.my_avg)));
-txt('k-peer', (r) => (r.peer_avg == null ? '—' : usd(r.peer_avg)));
-txt('k-open', (r) => String(r.my_open));
 txt('s-horizon', (r) => String(r.nights));
-txt('k-horizon', (r) => String(r.nights));
-txt('k-popen', (r) => String(r.peer_open));
-txt('k-pbook', (r) => (r.peer_booked_pct == null ? '—' : r.peer_booked_pct + '%'));
 
 dash.draw('gap-cards', (box) => {
   setYou();
