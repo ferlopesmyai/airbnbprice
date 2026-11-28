@@ -244,7 +244,7 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 
   <section id="ranking">
     <h2>How each house compares</h2>
-    <p class="sub">Each month shows the average price per night, and under it the share of nights booked. Booked nights count at the last price seen before they were taken. Past months build up from the daily checks, up to 3 months back; the months ahead go as far as the scan reaches. Sorted by price for this month and the months ahead, dearest first. Tap a house to see its changes: new bookings, reopened nights and price moves.</p>
+    <p class="sub">Each month shows the average price per night, and under it the share of nights booked. Booked nights count at the last price seen before they were taken. Past months build up from the daily checks, up to 3 months back; the months ahead go as far as the scan reaches. Sorted by price for this month and the months ahead, highest first. Tap a house to see its changes: new bookings, reopened nights and price moves.</p>
     <div class="rwrap" data-draw="rank-table" data-source="bymonth"></div>
   </section>
 
@@ -305,7 +305,7 @@ const peerShown = (r) => (!r ? null : r.open ? r.price_shown : r.booked_since ? 
 
 dash.calc('bydate', {
   title: 'You vs. peers by night',
-  description: 'For each night: your price (or, once booked, the last price seen before the booking), the peer median, cheapest and dearest (open peers at today\'s price, booked peers at their last price), and how many peers are booked.',
+  description: 'For each night: your price (or, once booked, the last price seen before the booking), the peer median, lowest and highest (open peers at today\'s price, booked peers at their last price), and how many peers are booked.',
   inputs: ['nights', 'listings'],
   fn: (nights, listings) => {
     const role = roleOf(listings), by = {};
@@ -680,7 +680,7 @@ dash.draw('month-tiles', (box) => {
     card.appendChild(hd);
     const v = r.price_pct, cls = v == null ? '' : v > 3 ? 'a-reduce' : v < -3 ? 'a-increase' : 'a-keep';
     card.appendChild(row('Price (all)', r.my_price != null ? usd(r.my_price) : '–', r.peer_price != null ? usd(r.peer_price) : '–',
-      v == null ? 'no shared nights' : Math.abs(v) <= 3 ? signed(v) + ' · similar' : signed(v) + (v > 0 ? ' dearer' : ' cheaper'), cls));
+      v == null ? 'no shared nights' : Math.abs(v) <= 3 ? signed(v) + ' · similar' : signed(v) + (v > 0 ? ' higher' : ' lower'), cls));
     const bp = r.my_booked_price != null && r.peer_booked_price != null ? Math.round((r.my_booked_price / r.peer_booked_price - 1) * 100) : null;
     card.appendChild(row('Price (booked)', r.my_booked_price != null ? usd(r.my_booked_price) : '–', r.peer_booked_price != null ? usd(r.peer_booked_price) : '–',
       r.my_booked_price == null && r.peer_booked_price == null ? 'no data yet' : bp == null ? '' : Math.min(r.my_booked_priced, r.peer_booked_priced) < 5 ? 'few nights' : bp === 0 ? 'same' : signed(bp), null,
@@ -783,7 +783,7 @@ dash.draw('date-chart', (box) => {
   const head = (r) => fmtDow(r.t) + (act[r.night] ? ' · ' + ACT[act[r.night]] : '');
   const foot = (r) => 'Peer median ' + (r.peer_median_shown != null ? usd(r.peer_median_shown) : '–') + ' · ' + r.peers_booked + ' of ' + r.peers + ' peers booked';
   const brief = (r) => [head(r), 'You: ' + (r.mine_shown != null ? usd(r.mine_shown) + (r.mine == null ? ' (part of a longer stay)' : '') : r.me_open ? 'open, no price' : r.mine_booked != null ? 'booked, likely at ' + usd(r.mine_booked) + ' (last price seen)' : 'booked'), foot(r)];
-  // Open night of yours: you and every peer, dearest first; booked peers after, at their last price.
+  // Open night of yours: you and every peer, highest first; booked peers after, at their last price.
   const detail = (r) => {
     const xs = (byNight[r.night] || []).map((z) => { const L = info[z.listing_id], open = +z.open === 1;
       return { L, mine: L.mine === '1', open, v: open ? z.price_shown : z.last_price, cov: open && z.price == null && z.price_shown != null }; });
@@ -831,7 +831,7 @@ const updItem = (r) => {
     else {
       const v = r.me_vs_pct, cls = v == null ? 'a-keep' : v > 3 ? 'a-reduce' : v < -3 ? 'a-increase' : 'a-keep';
       you.append(el('span', null, 'You: ' + (r.me_per_night != null ? usd(r.me_per_night) + ' per night' : 'open, no price') + (r.me_open_nights < r.nights ? ' (' + r.me_open_nights + ' of ' + r.nights + ' open)' : ', open')),
-        el('span', 'tag ' + cls, v == null ? '' : Math.abs(v) <= 3 ? (v === 0 ? 'Same price' : signed(v) + ' · similar') : signed(v) + (v > 0 ? ' dearer' : ' cheaper')));
+        el('span', 'tag ' + cls, v == null ? '' : Math.abs(v) <= 3 ? (v === 0 ? 'Same price' : signed(v) + ' · similar') : signed(v) + (v > 0 ? ' higher' : ' lower')));
     }
     it.appendChild(you);
   }
