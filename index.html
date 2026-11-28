@@ -109,6 +109,45 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .fchip[aria-pressed="true"] .fc{color:inherit;opacity:.7}
 .pp .fchip.me[aria-pressed="true"]{background:var(--you);border-color:var(--you);color:#fff}
 .pp .feed:empty{min-height:120px}
+.pp .rk{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pp .rk:empty{min-height:160px}
+.pp .rk-tabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1px 0}
+.pp .rk-tabs::-webkit-scrollbar{display:none}
+.pp .rk-tab{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 14px;min-width:84px;box-sizing:border-box;border-radius:10px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer;flex:none;text-align:left}
+.pp .rk-tab b{font-family:var(--font-anthropic-serif);font-weight:400;font-size:1.15rem;line-height:1.15}
+.pp .rk-tab span{font-size:.7rem;color:var(--color-fg-muted)}
+.pp .rk-tab[aria-pressed="true"]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-panel)}
+.pp .rk-tab[aria-pressed="true"] span{color:inherit;opacity:.75}
+.pp .rk-bar{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.pp .rk-sort{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.8rem;color:var(--color-fg-muted)}
+.pp .rk-ctx{font-size:.8rem;color:var(--color-fg-muted)}
+.pp .rk-list{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;overflow:hidden}
+.pp .rk-row{display:grid;grid-template-columns:20px 52px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--color-border-line)}
+.pp .rk-row:first-child{border-top:none}
+.pp .rk-row.me{background:color-mix(in srgb,var(--you) 10%,var(--color-panel))}
+.pp .rk-row.peer{background:color-mix(in srgb,var(--color-fg) 3%,var(--color-panel));border-top:2px solid var(--color-border-line)}
+.pp .rk-n{font-family:var(--font-anthropic-serif);font-size:1.15rem;color:var(--color-fg-muted);text-align:center;font-variant-numeric:tabular-nums}
+.pp .rk-row.me .rk-n{color:var(--you)}
+.pp .rk-th{width:52px;height:38px;border-radius:6px;object-fit:cover;background:var(--color-border-line);display:block}
+.pp .rk-pt{background:repeating-linear-gradient(135deg,var(--color-border-line) 0 4px,transparent 4px 8px)}
+.pp .rk-b{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pp .rk-name{font-size:.88rem;font-weight:var(--cds-font-weight-medium);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp .rk-row.me .rk-name{color:var(--you)}
+.pp .rk-row.peer .rk-name{font-weight:400;color:var(--color-fg-muted)}
+.pp .rk-ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pp .rk-m{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pp .rk-l{font-size:.66rem;letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp .rk-m.on .rk-l{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.pp .rk-v{font-size:1.02rem;line-height:1.15;font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.pp .rk-row.me .rk-v{color:var(--you)}
+.pp .rk-m.few .rk-v{color:var(--color-fg-muted);font-weight:400}
+.pp .rk-t{display:block;height:4px;border-radius:2px;background:var(--color-border-line);overflow:hidden}
+.pp .rk-t i{display:block;height:100%;background:var(--cds-chart-muted)}
+.pp .rk-m.few .rk-t i{opacity:.45}
+.pp .rk-row.me .rk-t i{background:var(--you)}
+.pp .rk-s{font-size:.72rem;color:var(--color-fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp .rk-note{font-size:.78rem;color:var(--color-fg-muted)}
+@media (min-width:700px){.pp .rk-row{grid-template-columns:28px 72px minmax(0,1fr);gap:14px;padding:10px 16px}.pp .rk-th{width:72px;height:50px}.pp .rk-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:center;gap:20px}.pp .rk-name{white-space:normal}}
 .pp .flist{display:flex;flex-direction:column;gap:8px}
 @media (min-width:760px){.pp .flist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pp .flist .fg-h,.pp .flist .xnone{grid-column:1/-1}}
 .pp .feed .xfoot{margin-top:10px}
@@ -232,6 +271,12 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
     <div class="legend"><span><i class="sw" style="background:var(--cds-chart-muted)"></i>Peers booked</span></div>
     <div class="legend"><span class="lg-sep">Your open nights:</span><span><i class="sw sw-gap" style="background:var(--color-warn)"></i>Reduce</span><span><i class="sw sw-gap" style="background:var(--you)"></i>Keep</span><span><i class="sw sw-gap" style="background:var(--color-ok)"></i>Increase</span><span><i class="sw sw-gap" style="background:var(--cds-chart-muted)"></i>Past, not booked</span></div>
     <div class="chart short" data-draw="booked-chart" data-source="chartdays"></div>
+  </section>
+
+  <section id="rank">
+    <h2>House ranking</h2>
+    <p class="sub">Every house by its average booked price (the likely price its booked nights sold for) and its share of nights booked, from last month to as far ahead as the data goes. Pick a month and what to rank by. <b class="you-k">Blue</b> is you.</p>
+    <div class="rk" data-draw="rank-houses" data-source="rankmonth"></div>
   </section>
 
   <section id="news">
@@ -524,6 +569,30 @@ dash.calc('chartdays', {
   description: 'The same as "You vs. peers by night", with past nights from the start of last month in front (past = 1). Each past night is as of the latest check that still showed it (checked), booked nights at the last price seen before the booking.',
   inputs: ['pastnights', 'nights', 'listings'],
   fn: (pastnights, nights, listings) => byNightRows(pastnights.concat(nights), listings)
+});
+
+dash.calc('rankmonth', {
+  title: 'Each house by month: booked price and nights booked',
+  description: 'For each house and month, from last month to the end of the data: the average likely price of its booked nights (the last price seen before the booking), how many booked nights have a known price, and the share of nights booked. Each night uses the latest check that still showed it.',
+  inputs: ['prices', 'availability', 'listings'],
+  fn: (prices, availability, listings) => {
+    const last = availability.reduce((m, r) => (r.scrape_date > m ? r.scrape_date : m), '');
+    if (!last) return [];
+    const cur = last.slice(0, 7), info = Object.fromEntries(listings.map((l) => [l.id, l])), G = {}, M = {};
+    for (const x of finalNights(prices, availability, listings, monthAdd(cur, -1))) {
+      const m = x.night.slice(0, 7), g = (G[m + '|' + x.lid] = G[m + '|' + x.lid] || { m, lid: x.lid, n: 0, b: 0, vs: [] });
+      const mm = (M[m] = M[m] || { lo: x.night, hi: x.night, asOf: '' });
+      g.n++; if (!x.open) { g.b++; if (x.v != null) g.vs.push(x.v); }
+      if (x.night < mm.lo) mm.lo = x.night; if (x.night > mm.hi) mm.hi = x.night;
+      if (x.night > last && x.s < last && x.s > mm.asOf) mm.asOf = x.s;
+    }
+    return Object.values(G).sort((a, b) => (a.m !== b.m ? (a.m < b.m ? -1 : 1) : a.lid < b.lid ? -1 : 1)).map((g) => {
+      const L = info[g.lid], mm = M[g.m];
+      return { month: g.m, past: g.m < cur ? 1 : 0, current: g.m === cur ? 1 : 0, first_night: mm.lo, last_night: mm.hi, as_of: mm.asOf || null,
+        listing_id: g.lid, listing: L.listing, mine: L.mine, thumb: L.thumb || null, nights: g.n, booked_nights: g.b,
+        booked_pct: g.n ? Math.round((g.b / g.n) * 100) : null, booked_priced: g.vs.length, avg_booked_price: g.vs.length ? Math.round(mean(g.vs)) : null };
+    });
+  }
 });
 
 dash.calc('monthsum', {
@@ -834,6 +903,88 @@ const feedItem = (u) => {
   it.append(thumbImg(u.thumb, 'fi-th'), b);
   return it;
 };
+
+const RANK_MIN = 5, rankState = { month: null, sort: 'price' };
+dash.draw('rank-houses', (box) => {
+  setYou();
+  const d = dash.data('rankmonth'), ms = dash.data('monthsum');
+  box.replaceChildren();
+  if (d.status === 'error') { box.appendChild(el('div', 'empty', 'The ranking could not load its data.')); return; }
+  if (d.status !== 'ok' || !d.data) return;
+  if (!d.data.length) { box.appendChild(el('div', 'empty', 'No nights to rank yet.')); return; }
+  const months = [...new Set(d.data.map((r) => r.month))].sort();
+  const cur = (d.data.find((r) => r.current) || { month: months[0] }).month;
+  if (!months.includes(rankState.month)) rankState.month = months.includes(cur) ? cur : months[0];
+  const MS = ms.status === 'ok' && ms.data ? Object.fromEntries(ms.data.map((r) => [r.month, r])) : {};
+  const multiYear = new Set(months.map((m) => m.slice(0, 4))).size > 1;
+  const mName = (m) => d3.utcFormat('%b')(P(m + '-01')) + (multiYear ? ' ’' + m.slice(2, 4) : '');
+  const when = (m) => (m < cur ? 'Last month' : m === cur ? 'This month' : m === monthAdd(cur, 1) ? 'Next month' : 'Later');
+  let tabs = null;
+  const paint = () => {
+    const keep = tabs ? tabs.scrollLeft : 0;
+    box.replaceChildren();
+    tabs = el('div', 'rk-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Month');
+    for (const m of months) {
+      const t = el('button', 'rk-tab'); t.type = 'button'; t.setAttribute('aria-pressed', String(m === rankState.month));
+      t.append(el('b', null, mName(m)), el('span', null, when(m)));
+      t.addEventListener('click', () => { rankState.month = m; paint(); });
+      tabs.appendChild(t);
+    }
+    const bar = el('div', 'rk-bar'), srt = el('div', 'rk-sort');
+    srt.appendChild(el('span', null, 'Ranked by'));
+    for (const [k, label] of [['price', 'Booked price'], ['booked', 'Nights booked']]) {
+      const c = el('button', 'fchip', label); c.type = 'button'; c.setAttribute('aria-pressed', String(rankState.sort === k));
+      c.addEventListener('click', () => { rankState.sort = k; paint(); }); srt.appendChild(c);
+    }
+    const rows = d.data.filter((r) => r.month === rankState.month);
+    const r0 = rows[0], d1 = +r0.first_night.slice(8), d2 = +r0.last_night.slice(8), full = d1 === 1 && d2 === monthDays(r0.month);
+    const ctx = (full ? 'All of ' + d3.utcFormat('%B')(P(r0.month + '-01')) : fmtDay(P(r0.first_night)) + (d1 === d2 ? '' : '–' + d2)) + ' · ' + (d2 - d1 + 1) + ' nights'
+      + (r0.past ? ' · how they ended' : r0.as_of ? ' · as of the ' + fmtDay(P(r0.as_of)) + ' check' : '');
+    bar.append(srt, el('span', 'rk-ctx', ctx));
+    box.append(tabs, bar);
+    tabs.scrollLeft = keep;
+    const few = (r) => r.avg_booked_price != null && r.booked_priced < RANK_MIN;
+    const grp = (r) => (r.avg_booked_price == null ? 2 : few(r) ? 1 : 0);
+    const byPrice = (a, b) => grp(a) - grp(b) || (b.avg_booked_price ?? -1) - (a.avg_booked_price ?? -1) || (b.booked_pct ?? -1) - (a.booked_pct ?? -1);
+    const byBooked = (a, b) => (b.booked_pct ?? -1) - (a.booked_pct ?? -1) || grp(a) - grp(b) || (b.avg_booked_price ?? -1) - (a.avg_booked_price ?? -1);
+    const list = rows.slice().sort(rankState.sort === 'price' ? byPrice : byBooked);
+    const maxV = Math.max(1, ...rows.map((r) => r.avg_booked_price || 0));
+    const metric = (label, val, pct, sub, on, cls) => {
+      const m = el('div', 'rk-m' + (on ? ' on' : '') + (cls ? ' ' + cls : '')), t = el('span', 'rk-t'), i = el('i');
+      i.style.width = Math.max(0, Math.min(100, pct || 0)) + '%'; t.appendChild(i);
+      m.append(el('span', 'rk-l', label), el('span', 'rk-v', val), t, el('span', 'rk-s', sub));
+      return m;
+    };
+    const wrap = el('div', 'rk-list');
+    const line = (r, n, cls, name, thumb) => {
+      const row = el('div', 'rk-row' + (cls ? ' ' + cls : '')), b = el('div', 'rk-b'), mm = el('div', 'rk-ms');
+      const pv = r.avg_booked_price, ps = r.booked_priced;
+      mm.append(
+        metric('Avg booked price', pv != null ? usd(pv) : '–', pv != null ? (pv / maxV) * 100 : 0,
+          ps ? (ps < RANK_MIN ? 'only ' : '') + ps + (ps === 1 ? ' night' : ' nights') + ' priced' : r.booked_nights ? 'no price seen yet' : 'no bookings', rankState.sort === 'price', ps && ps < RANK_MIN ? 'few' : null),
+        metric('Nights booked', r.booked_pct != null ? r.booked_pct + '%' : '–', r.booked_pct, r.booked_nights != null ? r.booked_nights + ' of ' + r.nights : '', rankState.sort === 'booked', null));
+      b.append(el('div', 'rk-name', name), mm);
+      row.append(el('span', 'rk-n', n), thumb, b);
+      return row;
+    };
+    let k = 0;
+    for (const r of list) {
+      const ranked = rankState.sort === 'booked' ? r.booked_pct != null : r.avg_booked_price != null;
+      if (ranked) k++;
+      wrap.appendChild(line(r, ranked ? String(k) : '–', r.mine === '1' ? 'me' : null, r.mine === '1' ? 'Your house' : r.listing, thumbImg(r.thumb, 'rk-th')));
+    }
+    const S = MS[rankState.month];
+    if (S) {
+      const peers = rows.filter((r) => r.mine !== '1');
+      wrap.appendChild(line({ avg_booked_price: S.peer_booked_price, booked_priced: S.peer_booked_priced, booked_pct: S.peer_booked_pct,
+        booked_nights: peers.reduce((a, r) => a + r.booked_nights, 0), nights: peers.reduce((a, r) => a + r.nights, 0) }, '', 'peer', 'Typical peer', el('span', 'rk-th rk-pt')));
+    }
+    box.appendChild(wrap);
+    if (rows.some((r) => few(r) || (r.booked_nights && r.avg_booked_price == null)))
+      box.appendChild(el('div', 'rk-note', 'Gray prices rest on fewer than ' + RANK_MIN + ' booked nights with a known price, so they rank after the others. Nights booked before tracking began (Nov 23) have no price; this fills in as the checks pile up.'));
+  };
+  paint();
+});
 
 dash.draw('news-feed', (box) => {
   setYou();
