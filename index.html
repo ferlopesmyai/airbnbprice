@@ -393,7 +393,8 @@ dash.calc('bylisting', {
     const q = {}, tot = {}, bk = {};
     for (const r of nights) {
       tot[r.listing_id] = (tot[r.listing_id] || 0) + 1; if (!r.open) bk[r.listing_id] = (bk[r.listing_id] || 0) + 1;
-      if (r.price != null) (q[r.listing_id] = q[r.listing_id] || {})[r.night] = r.price;
+      const v = peerVal(r); // open: today's price; booked since an earlier check: last price seen
+      if (v != null) (q[r.listing_id] = q[r.listing_id] || {})[r.night] = v;
     }
     const mine = q[me.id] || {};
     return listings.map((l) => {
