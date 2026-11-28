@@ -904,7 +904,7 @@ const feedItem = (u) => {
   return it;
 };
 
-const RANK_MIN = 5, rankState = { month: null, sort: 'price' };
+const RANK_MIN = 5, rankState = { month: null, sort: 'booked' };
 dash.draw('rank-houses', (box) => {
   setYou();
   const d = dash.data('rankmonth'), ms = dash.data('monthsum');
