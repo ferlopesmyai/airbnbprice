@@ -175,8 +175,9 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .mt-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
 .pp .mt-m{font-family:var(--font-anthropic-serif);font-size:1.4rem;line-height:1.1}
 .pp .mt-n{font-size:.8rem;color:var(--color-fg-muted);text-align:right}
-.pp .mt-r{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:baseline;gap:8px;font-size:.875rem;font-variant-numeric:tabular-nums;padding-top:7px;border-top:1px solid var(--color-border-line)}
-.pp .mt-l{color:var(--color-fg-muted);font-size:.8rem}
+.pp .mt-r{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:baseline;gap:8px;font-size:.875rem;font-variant-numeric:tabular-nums;padding-top:7px;border-top:1px solid var(--color-border-line)}
+.pp .mt-l{color:var(--color-fg-muted);font-size:.8rem;line-height:1.3}
+.pp .mt-l small{display:block;font-size:.7rem;opacity:.85}
 .pp .mt-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp .mt-v b{color:var(--you);font-weight:var(--cds-font-weight-medium);font-size:1.05rem}
 .pp .mt-p{color:var(--color-fg-muted)}
@@ -221,7 +222,7 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 
   <section id="kpis">
     <h2>Month by month</h2>
-    <p class="sub">You against the typical peer, month by month, from up to 3 months back to as far ahead as the scan reaches. <b class="you-k">Blue</b> is you. Each night uses the latest check that still showed it, so past nights keep how they ended up. Price compares the same nights, with booked nights at their likely price. Open nights for peers are the average per house.</p>
+    <p class="sub">You against the typical peer, up to 3 months back and as far ahead as the scan reaches. <b class="you-k">Blue</b> is you. Price (all): the same nights, open or booked, booked ones at their likely price. Price (booked): only nights that got booked, with how many nights each side has; the gap shows once both have 5. Peers' open nights are the average per house.</p>
     <div class="mtiles" data-draw="month-tiles" data-source="monthsum"></div>
   </section>
 
@@ -550,7 +551,7 @@ const finalNights = (prices, availability, listings, fromMonth) => {
 
 dash.calc('monthsum', {
   title: 'You vs. the typical peer, by month',
-  description: 'For each month from up to 3 months back to the end of the data: your average price per night against the peer median on the same nights (booked nights at the last price seen before the booking), the share of nights booked, and open nights (peers: average per house). Each night uses the latest check that still showed it.',
+  description: 'For each month from up to 3 months back to the end of the data: your average price per night against the peer median on the same nights (booked nights at the last price seen before the booking), the likely price of booked nights only (yours averaged, peers as a median, with how many nights have a known price), the share of nights booked, and open nights (peers: average per house). Each night uses the latest check that still showed it.',
   inputs: ['prices', 'availability', 'listings'],
   fn: (prices, availability, listings) => {
     const last = availability.reduce((m, r) => (r.scrape_date > m ? r.scrape_date : m), '');
@@ -563,11 +564,11 @@ dash.calc('monthsum', {
       if (x.night > last && x.s < last && x.s > g.asOf) g.asOf = x.s;
     }
     return Object.keys(byM).sort().map((m) => {
-      const g = byM[m], pairs = [], me = { n: 0, b: 0 }, pr = { n: 0, b: 0 }, houses = new Set();
+      const g = byM[m], pairs = [], me = { n: 0, b: 0 }, pr = { n: 0, b: 0 }, houses = new Set(), myBk = [], prBk = [];
       for (const night in g.nights) {
         const xs = g.nights[night], mine = xs.find((x) => x.role === 'me'), ps = xs.filter((x) => x.role === 'peer');
-        if (mine) { me.n++; if (!mine.open) me.b++; }
-        for (const x of ps) { pr.n++; if (!x.open) pr.b++; houses.add(x.lid); }
+        if (mine) { me.n++; if (!mine.open) { me.b++; if (mine.v != null) myBk.push(mine.v); } }
+        for (const x of ps) { pr.n++; if (!x.open) { pr.b++; if (x.v != null) prBk.push(x.v); } houses.add(x.lid); }
         const pm = med(ps.map((x) => x.v));
         if (mine && mine.v != null && pm != null) pairs.push([mine.v, pm]);
       }
@@ -575,7 +576,9 @@ dash.calc('monthsum', {
       return { month: m, past: m < cur ? 1 : 0, first_night: g.lo, last_night: g.hi, nights: Object.keys(g.nights).length, nights_compared: pairs.length,
         my_price: my != null ? Math.round(my) : null, peer_price: pm != null ? Math.round(pm) : null, price_pct: my && pm ? Math.round((my / pm - 1) * 100) : null,
         my_booked_pct: me.n ? Math.round((me.b / me.n) * 100) : null, peer_booked_pct: pr.n ? Math.round((pr.b / pr.n) * 100) : null,
-        my_open: me.n - me.b, peer_open: houses.size ? Math.round((pr.n - pr.b) / houses.size) : null, as_of: g.asOf || null };
+        my_open: me.n - me.b, peer_open: houses.size ? Math.round((pr.n - pr.b) / houses.size) : null, as_of: g.asOf || null,
+        my_booked_price: myBk.length ? Math.round(mean(myBk)) : null, my_booked_priced: myBk.length,
+        peer_booked_price: prBk.length ? Math.round(med(prBk)) : null, peer_booked_priced: prBk.length };
     });
   }
 });
@@ -661,10 +664,11 @@ dash.draw('month-tiles', (box) => {
   if (d.status === 'error') { box.appendChild(el('div', 'empty', 'These figures could not load their data.')); return; }
   if (d.status !== 'ok' || !d.data) return;
   if (!d.data.length) { box.appendChild(el('div', 'empty', 'No nights in the latest check.')); return; }
-  const row = (label, you, peers, tag, cls) => {
-    const r = el('div', 'mt-r'), v = el('span', 'mt-v');
+  const row = (label, you, peers, tag, cls, note) => {
+    const r = el('div', 'mt-r'), v = el('span', 'mt-v'), l = el('span', 'mt-l', label);
     v.append(el('b', null, you), el('span', 'mt-p', ' vs ' + peers));
-    r.append(el('span', 'mt-l', label), v, el('span', 'tag' + (cls ? ' ' + cls : ''), tag || ''));
+    if (note) l.appendChild(el('small', null, note));
+    r.append(l, v, el('span', 'tag' + (cls ? ' ' + cls : ''), tag || ''));
     return r;
   };
   for (const r of d.data) {
@@ -674,8 +678,12 @@ dash.draw('month-tiles', (box) => {
       el('span', 'mt-n', (full ? '' : (d1 === d2 ? fmtDay(P(r.first_night)) : fmtDay(P(r.first_night)) + '–' + d2) + ' · ') + r.nights + (r.nights === 1 ? ' night' : ' nights') + (r.past ? ' · past' : r.as_of ? ' · as of ' + fmtDay(P(r.as_of)) : '')));
     card.appendChild(hd);
     const v = r.price_pct, cls = v == null ? '' : v > 3 ? 'a-reduce' : v < -3 ? 'a-increase' : 'a-keep';
-    card.appendChild(row('Price / night', r.my_price != null ? usd(r.my_price) : '–', r.peer_price != null ? usd(r.peer_price) : '–',
+    card.appendChild(row('Price (all)', r.my_price != null ? usd(r.my_price) : '–', r.peer_price != null ? usd(r.peer_price) : '–',
       v == null ? 'no shared nights' : Math.abs(v) <= 3 ? signed(v) + ' · similar' : signed(v) + (v > 0 ? ' dearer' : ' cheaper'), cls));
+    const bp = r.my_booked_price != null && r.peer_booked_price != null ? Math.round((r.my_booked_price / r.peer_booked_price - 1) * 100) : null;
+    card.appendChild(row('Price (booked)', r.my_booked_price != null ? usd(r.my_booked_price) : '–', r.peer_booked_price != null ? usd(r.peer_booked_price) : '–',
+      r.my_booked_price == null && r.peer_booked_price == null ? 'no data yet' : bp == null ? '' : Math.min(r.my_booked_priced, r.peer_booked_priced) < 5 ? 'few nights' : bp === 0 ? 'same' : signed(bp), null,
+      r.my_booked_priced + ' vs ' + r.peer_booked_priced + ' nights'));
     const db = r.peer_booked_pct == null ? null : r.my_booked_pct - r.peer_booked_pct;
     card.appendChild(row('Booked', r.my_booked_pct != null ? r.my_booked_pct + '%' : '–', r.peer_booked_pct != null ? r.peer_booked_pct + '%' : '–',
       db == null ? '' : db === 0 ? 'same' : (db > 0 ? '+' : '−') + Math.abs(db) + ' pts', null));
