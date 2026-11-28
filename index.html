@@ -228,18 +228,18 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 
   <section id="by-date">
     <h2>Night by night</h2>
-    <p class="sub">Your price against the typical peer. Shaded columns are nights your house is still open, colored by the call on its card. Where a peer has been booked since an earlier check, its last price counts, because that is roughly what it sold for. Hover over a night (tap on a phone) to see every house's price that night; booked houses show the likely price they sold for.</p>
+    <p class="sub">Your price against the typical peer, from the start of last month to as far ahead as the scan reaches. Nights left of the dashed line are history, each as of the last check before it. Shaded columns ahead are nights your house is still open, colored by the call on its card; gray columns in the past are nights it went unbooked. Where a peer got booked, its last price seen counts, because that is roughly what it sold for. Hover over a night (tap on a phone) to see every house's price that night; booked houses show the likely price they sold for.</p>
     <div class="legend"><span><i class="sw sw-me"></i>Your price</span><span><i class="sw" style="background:var(--cds-chart-muted)"></i>Peer median</span><span><i class="sw" style="background:var(--cds-chart-muted);opacity:.35"></i>Peer range</span></div>
-    <div class="legend"><span class="lg-sep">Your open nights:</span><span><i class="sw sw-gap" style="background:var(--color-warn)"></i>Reduce</span><span><i class="sw sw-gap" style="background:var(--you)"></i>Keep</span><span><i class="sw sw-gap" style="background:var(--color-ok)"></i>Increase</span></div>
-    <div class="chart" data-draw="date-chart" data-source="bydate"></div>
+    <div class="legend"><span class="lg-sep">Your open nights:</span><span><i class="sw sw-gap" style="background:var(--color-warn)"></i>Reduce</span><span><i class="sw sw-gap" style="background:var(--you)"></i>Keep</span><span><i class="sw sw-gap" style="background:var(--color-ok)"></i>Increase</span><span><i class="sw sw-gap" style="background:var(--cds-chart-muted)"></i>Past, not booked</span></div>
+    <div class="chart" data-draw="date-chart" data-source="chartdays"></div>
   </section>
 
   <section id="booked">
     <h2>How booked the houses are</h2>
-    <p class="sub">Each bar is how many of the 7 peer houses are booked that night. Shaded columns are nights your house is still open, in the same colors as above; unshaded nights are booked.</p>
+    <p class="sub">Each bar is how many of the 7 peer houses are booked that night, from the start of last month on. Nights left of the dashed line are history, each as of the last check before it. Shaded columns ahead are nights your house is still open, in the same colors as above; gray columns in the past are nights it went unbooked. Unshaded nights are booked.</p>
     <div class="legend"><span><i class="sw" style="background:var(--cds-chart-muted)"></i>Peers booked</span></div>
-    <div class="legend"><span class="lg-sep">Your open nights:</span><span><i class="sw sw-gap" style="background:var(--color-warn)"></i>Reduce</span><span><i class="sw sw-gap" style="background:var(--you)"></i>Keep</span><span><i class="sw sw-gap" style="background:var(--color-ok)"></i>Increase</span></div>
-    <div class="chart short" data-draw="booked-chart" data-source="bydate"></div>
+    <div class="legend"><span class="lg-sep">Your open nights:</span><span><i class="sw sw-gap" style="background:var(--color-warn)"></i>Reduce</span><span><i class="sw sw-gap" style="background:var(--you)"></i>Keep</span><span><i class="sw sw-gap" style="background:var(--color-ok)"></i>Increase</span><span><i class="sw sw-gap" style="background:var(--cds-chart-muted)"></i>Past, not booked</span></div>
+    <div class="chart short" data-draw="booked-chart" data-source="chartdays"></div>
   </section>
 
   <section id="ranking">
@@ -307,11 +307,15 @@ dash.calc('bydate', {
   title: 'You vs. peers by night',
   description: 'For each night: your price (or, once booked, the last price seen before the booking), the peer median, lowest and highest (open peers at today\'s price, booked peers at their last price), and how many peers are booked.',
   inputs: ['nights', 'listings'],
-  fn: (nights, listings) => {
+  fn: (nights, listings) => byNightRows(nights, listings)
+});
+
+function byNightRows(nights, listings) {
     const role = roleOf(listings), by = {};
     for (const r of nights) {
-      if (role[r.listing_id] === 'skip') continue;
-      const c = (by[r.night] = by[r.night] || { mine: null, mine_shown: null, mine_booked: null, me_open: 0, vals: [], shown: [], booked: 0, peers: 0 });
+      if (role[r.listing_id] == null || role[r.listing_id] === 'skip') continue;
+      const c = (by[r.night] = by[r.night] || { mine: null, mine_shown: null, mine_booked: null, me_open: 0, vals: [], shown: [], booked: 0, peers: 0, past: 0, checked: '' });
+      if (r.past) c.past = 1; if (r.scrape_date > c.checked) c.checked = r.scrape_date;
       if (role[r.listing_id] === 'me') { c.mine = r.price; c.mine_shown = r.price_shown; c.me_open = r.open; c.mine_booked = !r.open && r.booked_since ? r.last_price : null; continue; }
       c.peers++; if (!r.open) c.booked++;
       const v = peerVal(r); if (v != null) c.vals.push(v);
@@ -321,9 +325,8 @@ dash.calc('bydate', {
       night: n, mine: c.mine, mine_shown: c.mine_shown, mine_booked: c.mine_booked, me_open: c.me_open, peer_median: med(c.vals), peer_median_shown: med(c.shown),
       shown_min: c.shown.length ? Math.min(...c.shown) : null, shown_max: c.shown.length ? Math.max(...c.shown) : null,
       peer_min: c.vals.length ? Math.min(...c.vals) : null, peer_max: c.vals.length ? Math.max(...c.vals) : null,
-      peers_priced: c.vals.length, peers_booked: c.booked, peers: c.peers }; });
-  }
-});
+      peers_priced: c.vals.length, peers_booked: c.booked, peers: c.peers, past: c.past, checked: c.checked || null }; });
+}
 
 dash.calc('gaps', {
   title: 'Your open gaps and what to do',
@@ -550,6 +553,28 @@ const finalNights = (prices, availability, listings, fromMonth) => {
   });
 };
 
+dash.calc('pastnights', {
+  title: 'Every house, every past night',
+  description: 'Nights from the start of last month up to the first night of the latest check, each at the latest check that still showed it: open or booked, its price then if open, and if booked the last price seen while it was open.',
+  inputs: ['prices', 'availability', 'listings'],
+  fn: (prices, availability, listings) => {
+    const last = availability.reduce((m, r) => (r.scrape_date > m ? r.scrape_date : m), '');
+    if (!last) return [];
+    const first = availability.reduce((m, r) => (r.scrape_date === last && (!m || r.night < m) ? r.night : m), '');
+    return finalNights(prices, availability, listings, monthAdd(last.slice(0, 7), -1)).filter((x) => x.night < first)
+      .map((x) => ({ scrape_date: x.s, listing_id: x.lid, night: x.night, open: x.open ? 1 : 0, price: x.open ? x.v : null, price_shown: x.open ? x.v : null,
+        booked_since: !x.open && x.v != null ? 1 : 0, last_price: x.open ? null : x.v, last_seen: null, past: 1 }))
+      .sort((a, b) => (a.night < b.night ? -1 : a.night > b.night ? 1 : a.listing_id < b.listing_id ? -1 : 1));
+  }
+});
+
+dash.calc('chartdays', {
+  title: 'You vs. peers by night, with last month',
+  description: 'The same as "You vs. peers by night", with past nights from the start of last month in front (past = 1). Each past night is as of the latest check that still showed it (checked), booked nights at the last price seen before the booking.',
+  inputs: ['pastnights', 'nights', 'listings'],
+  fn: (pastnights, nights, listings) => byNightRows(pastnights.concat(nights), listings)
+});
+
 dash.calc('monthsum', {
   title: 'You vs. the typical peer, by month',
   description: 'For each month from up to 3 months back to the end of the data: your average price per night against the peer median on the same nights (booked nights at the last price seen before the booking), the likely price of booked nights only (yours averaged, peers as a median, with how many nights have a known price), the share of nights booked, and open nights (peers: average per house). Each night uses the latest check that still showed it.',
@@ -753,12 +778,30 @@ const untip = (box) => { const t = box.querySelector('.tip'); if (t) t.hidden = 
 const failText = (box, id) => { const s = dash.data(id).status; box.textContent = s === 'error' ? 'This chart could not load its data.' : '—'; };
 const axisStyle = (a) => a.call((g) => g.selectAll('.domain,line').style('stroke', 'var(--cds-chart-axis)'));
 
+// Past nights: a light band, gray columns where your house went unbooked, and a dashed line where the latest check starts.
+const pastLayer = (svg, rows, x, dx, top, bottom, label) => {
+  const fut = rows.find((r) => !r.past);
+  if (!rows[0].past) return;
+  const x1 = fut ? x(fut.t) : x(rows[rows.length - 1].t) + dx;
+  svg.append('rect').attr('x', x(rows[0].t)).attr('width', x1 - x(rows[0].t)).attr('y', top).attr('height', bottom - top).style('fill', 'var(--cds-chart-muted)').style('opacity', 0.07);
+  svg.append('g').selectAll('rect').data(rows.filter((r) => r.past && r.me_open)).join('rect').attr('x', (r) => x(r.t)).attr('width', dx).attr('y', top).attr('height', bottom - top).style('fill', 'var(--cds-chart-muted)').style('opacity', 0.16);
+  if (fut) svg.append('line').attr('x1', x1).attr('x2', x1).attr('y1', top).attr('y2', bottom).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+  if (label && x1 - x(rows[0].t) > 34) svg.append('text').attr('x', x(rows[0].t) + 4).attr('y', top + 11).text('Past').style('font-size', '10px').style('fill', 'var(--color-fg-muted)');
+};
+// Night under the pointer, found by date so gaps in the data can't shift it.
+const nightAt = (ev, svg, rows, left, dx) => {
+  const [px] = d3.pointer(ev, svg.node()), n = daysBetween(rows[0].night, rows[rows.length - 1].night) + 1;
+  const i = Math.max(0, Math.min(n - 1, Math.floor((px - left) / dx)));
+  return rows.byN[addDays(rows[0].night, i)] || null;
+};
+const chartRows = (d) => { const rows = d.data.map((r) => ({ ...r, t: P(r.night) })); rows.byN = Object.fromEntries(rows.map((r) => [r.night, r])); return rows; };
+
 dash.draw('date-chart', (box) => {
   setYou();
-  const d = dash.data('bydate');
-  if (d.status !== 'ok' || !d.data || !d.data.length) { failText(box, 'bydate'); return; }
+  const d = dash.data('chartdays');
+  if (d.status !== 'ok' || !d.data || !d.data.length) { failText(box, 'chartdays'); return; }
   box.replaceChildren();
-  const rows = d.data.map((r) => ({ ...r, t: P(r.night) }));
+  const rows = chartRows(d);
   const W = Math.max(280, box.clientWidth), narrow = W < 500, H = narrow ? 240 : 290, m = { t: 10, r: 8, b: 24, l: narrow ? 40 : 48 };
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Your price per night against the peer median and range for each night');
   const x = d3.scaleUtc().domain([rows[0].t, new Date(+rows[rows.length - 1].t + 864e5)]).range([m.l, W - m.r]);
@@ -767,7 +810,8 @@ dash.draw('date-chart', (box) => {
   const ymax = d3.max(rows, (r) => Math.max(r.mine_shown || 0, r.shown_max || 0)) || 1;
   const y = d3.scaleLinear().domain([0, ymax * 1.08]).nice().range([H - m.b, m.t]);
   const act = gapActions();
-  svg.append('g').selectAll('rect').data(rows.filter((r) => r.me_open)).join('rect').attr('x', (r) => x(r.t)).attr('width', dx).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', (r) => ACT_FILL[act[r.night]] || 'var(--you)').style('opacity', 0.14);
+  pastLayer(svg, rows, x, dx, m.t, H - m.b, true);
+  svg.append('g').selectAll('rect').data(rows.filter((r) => r.me_open && !r.past)).join('rect').attr('x', (r) => x(r.t)).attr('width', dx).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', (r) => ACT_FILL[act[r.night]] || 'var(--you)').style('opacity', 0.14);
   svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(narrow ? 4 : 8).tickFormat(fmtDay).tickSizeOuter(0)).call(axisStyle);
   svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(narrow ? 4 : 5).tickFormat(usd).tickSize(-(W - m.l - m.r))).call((a) => a.select('.domain').remove()).call((a) => a.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
   svg.append('path').datum(rows).attr('d', d3.area().defined((r) => r.shown_min != null).x(cx).y0((r) => y(r.shown_min)).y1((r) => y(r.shown_max))).style('fill', 'var(--cds-chart-muted)').style('opacity', 0.3);
@@ -775,14 +819,14 @@ dash.draw('date-chart', (box) => {
   svg.append('path').datum(rows).attr('d', d3.line().defined((r) => r.mine_shown != null).x(cx).y((r) => y(r.mine_shown))).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2.5);
   svg.append('g').selectAll('circle').data(rows.filter((r) => r.mine_shown != null)).join('circle').attr('cx', cx).attr('cy', (r) => y(r.mine_shown)).attr('r', 3).style('fill', dash.colors[0]);
   const hair = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
-  const N = dash.data('nights'), B = dash.data('bylisting');
+  const N = dash.data('nights'), B = dash.data('bylisting'), PN = dash.data('pastnights');
   const info = B.status === 'ok' && B.data ? Object.fromEntries(B.data.map((l) => [l.listing_id, l])) : {};
   const byNight = {};
-  if (N.status === 'ok' && N.data) for (const z of N.data) { const L = info[z.listing_id]; if (L && (L.mine === '1' || L.peer_counted === '1')) (byNight[z.night] = byNight[z.night] || []).push(z); }
+  if (N.status === 'ok' && N.data) for (const z of (PN.status === 'ok' && PN.data ? PN.data : []).concat(N.data)) { const L = info[z.listing_id]; if (L && (L.mine === '1' || L.peer_counted === '1')) (byNight[z.night] = byNight[z.night] || []).push(z); }
   const thumbOf = (L) => { if (/^(\/_blob\/[0-9a-f]+|thumbs\/\d+\.jpg)$/.test(L.thumb || '')) { const im = el('img', 'nt-th'); im.src = L.thumb; im.alt = ''; return im; } return el('span', 'nt-th'); };
-  const head = (r) => fmtDow(r.t) + (act[r.night] ? ' · ' + ACT[act[r.night]] : '');
+  const head = (r) => fmtDow(r.t) + (r.past ? ' · past, as of ' + fmtDay(P(r.checked)) : act[r.night] ? ' · ' + ACT[act[r.night]] : '');
   const foot = (r) => 'Peer median ' + (r.peer_median_shown != null ? usd(r.peer_median_shown) : '–') + ' · ' + r.peers_booked + ' of ' + r.peers + ' peers booked';
-  const brief = (r) => [head(r), 'You: ' + (r.mine_shown != null ? usd(r.mine_shown) + (r.mine == null ? ' (part of a longer stay)' : '') : r.me_open ? 'open, no price' : r.mine_booked != null ? 'booked, likely at ' + usd(r.mine_booked) + ' (last price seen)' : 'booked'), foot(r)];
+  const brief = (r) => [head(r), 'You: ' + (r.past && r.me_open ? 'not booked' + (r.mine_shown != null ? ', last at ' + usd(r.mine_shown) : '') : r.mine_shown != null ? usd(r.mine_shown) + (r.mine == null ? ' (part of a longer stay)' : '') : r.me_open ? 'open, no price' : r.mine_booked != null ? 'booked, likely at ' + usd(r.mine_booked) + ' (last price seen)' : 'booked'), foot(r)];
   // Open night of yours: you and every peer, highest first; booked peers after, at their last price.
   const detail = (r) => {
     const xs = (byNight[r.night] || []).map((z) => { const L = info[z.listing_id], open = +z.open === 1;
@@ -790,6 +834,7 @@ dash.draw('date-chart', (box) => {
     const byV = (a, b) => (b.v ?? -1) - (a.v ?? -1);
     const open = xs.filter((z) => z.open).sort(byV), bk = xs.filter((z) => !z.open).sort(byV);
     const w = el('div', 'nt'); w.appendChild(el('div', 'nt-h', head(r)));
+    if (r.past && open.length) w.appendChild(el('div', 'nt-s', 'Not booked'));
     const line = (z, txt) => { const d = el('div', 'nt-r' + (z.mine ? ' me' : '') + (z.open ? '' : ' nb')); d.append(thumbOf(z.L), el('span', 'nt-n', z.mine ? 'You' : z.L.listing), el('span', 'nt-p', txt)); return d; };
     for (const z of open) w.appendChild(line(z, z.v != null ? usd(z.v) + (z.cov ? '*' : '') : 'no price'));
     if (bk.length) { w.appendChild(el('div', 'nt-s', 'Booked')); for (const z of bk) w.appendChild(line(z, z.v != null ? 'booked, likely ' + usd(z.v) : 'booked, price never seen')); }
@@ -802,7 +847,7 @@ dash.draw('date-chart', (box) => {
   let panel = null;
   if (usePanel) { panel = el('div', 'npanel'); panel.appendChild(el('div', 'nhint', 'Tap a night on the chart to see your price next to every house\'s price that night.')); box.appendChild(panel); }
   const show = (ev) => {
-    const [px] = d3.pointer(ev, svg.node()); const i = Math.max(0, Math.min(rows.length - 1, Math.floor((px - m.l) / dx))); const r = rows[i];
+    const r = nightAt(ev, svg, rows, m.l, dx); if (!r) return;
     hair.attr('x1', cx(r)).attr('x2', cx(r)).style('opacity', 1);
     const full = !!byNight[r.night];
     if (panel) panel.replaceChildren(...(full ? [detail(r)] : brief(r).map((l, k) => el('div', k ? null : 'nt-h', l))));
@@ -863,27 +908,29 @@ const fillChanges = (box, r, ch, status) => {
 
 dash.draw('booked-chart', (box) => {
   setYou();
-  const d = dash.data('bydate');
-  if (d.status !== 'ok' || !d.data || !d.data.length) { failText(box, 'bydate'); return; }
+  const d = dash.data('chartdays');
+  if (d.status !== 'ok' || !d.data || !d.data.length) { failText(box, 'chartdays'); return; }
   box.replaceChildren();
   const act = gapActions();
-  const rows = d.data.map((r) => ({ ...r, t: P(r.night) }));
+  const rows = chartRows(d);
   const W = Math.max(280, box.clientWidth), narrow = W < 500, H = narrow ? 190 : 220, m = { t: 10, r: 8, b: 24, l: narrow ? 28 : 34 };
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Number of peer houses booked each night; shaded nights are ones your house is still open');
   const x = d3.scaleUtc().domain([rows[0].t, new Date(+rows[rows.length - 1].t + 864e5)]).range([m.l, W - m.r]);
   const dx = x(new Date(+rows[0].t + 864e5)) - x(rows[0].t), gap = Math.min(2, dx * 0.2);
   const maxP = d3.max(rows, (r) => r.peers) || 1;
   const y = d3.scaleLinear().domain([0, maxP]).range([H - m.b, m.t]);
-  svg.append('g').selectAll('rect').data(rows.filter((r) => r.me_open)).join('rect').attr('x', (r) => x(r.t)).attr('width', dx).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', (r) => ACT_FILL[act[r.night]] || 'var(--you)').style('opacity', 0.14);
+  pastLayer(svg, rows, x, dx, m.t, H - m.b, false);
+  svg.append('g').selectAll('rect').data(rows.filter((r) => r.me_open && !r.past)).join('rect').attr('x', (r) => x(r.t)).attr('width', dx).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', (r) => ACT_FILL[act[r.night]] || 'var(--you)').style('opacity', 0.14);
   svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(Math.min(maxP, 4)).tickFormat(d3.format('d')).tickSize(-(W - m.l - m.r))).call((a) => a.select('.domain').remove()).call((a) => a.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
   svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.t) + gap / 2).attr('width', Math.max(1, dx - gap))
     .attr('y', (r) => y(r.peers_booked)).attr('height', (r) => y(0) - y(r.peers_booked)).attr('rx', Math.min(2, dx / 4)).style('fill', 'var(--cds-chart-muted)');
   svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(narrow ? 4 : 8).tickFormat(fmtDay).tickSizeOuter(0)).call(axisStyle);
   const hair = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
   const show = (ev) => {
-    const [px] = d3.pointer(ev, svg.node()); const i = Math.max(0, Math.min(rows.length - 1, Math.floor((px - m.l) / dx))); const r = rows[i];
+    const r = nightAt(ev, svg, rows, m.l, dx); if (!r) return;
     hair.attr('x1', x(r.t) + dx / 2).attr('x2', x(r.t) + dx / 2).style('opacity', 1);
-    tip(box, [fmtDow(r.t), r.peers_booked + ' of ' + r.peers + ' peers booked', 'Your house: ' + (r.me_open ? 'open' + (act[r.night] ? ' (' + ACT[act[r.night]].toLowerCase() + ')' : '') : 'booked')], ev);
+    tip(box, [fmtDow(r.t) + (r.past ? ' · past, as of ' + fmtDay(P(r.checked)) : ''), r.peers_booked + ' of ' + r.peers + ' peers booked',
+      'Your house: ' + (r.past ? (r.me_open ? 'not booked' : 'booked') : r.me_open ? 'open' + (act[r.night] ? ' (' + ACT[act[r.night]].toLowerCase() + ')' : '') : 'booked')], ev);
   };
   svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
     .on('pointermove', show).on('pointerdown', show).on('pointerleave', () => { hair.style('opacity', 0); untip(box); });
