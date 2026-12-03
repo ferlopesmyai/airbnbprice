@@ -5,3 +5,4 @@ scrape_date,updated_at,source,apify_scraped_at,apify_days,days,note
 2026-11-28,2026-11-28T21:21:33Z,Apify,2026-11-28T21:18:00Z,33,33,Manual Apify run; covers to Dec 31
 2026-11-29,2026-11-29T12:41:01Z,Apify,2026-11-29T10:00:39Z,63,63,
 2026-12-01,2026-12-01T12:41:07Z,Apify,2026-12-01T10:00:42Z,89,89,
+2026-12-03,2026-12-03T12:41:20Z,Apify,2026-12-03T10:00:56Z,87,87,
