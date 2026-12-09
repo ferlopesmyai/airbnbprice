@@ -289,7 +289,7 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
   <details class="notes" id="notes">
     <summary>How this works</summary>
     <ul>
-      <li>Every day the price of each house is checked for every check-in date in the next 3 months (as far as the Apify scan reaches), for 2 adults, and kept. Price per night is the Airbnb total with all fees, before taxes, divided by the nights quoted (usually the minimum stay). A night no stay can start on, because of a minimum stay or a booking right after it, takes the per-night price of the stay that covers it.</li>
+      <li>Every day the price of each house is checked for every check-in date in the next 3 months (as far as the Apify scan reaches), for 2 adults, and kept. Price per night is the Airbnb total with all fees, before taxes, divided by the nights quoted (usually the minimum stay). A night no stay can start on, because of a minimum stay or a booking right after it, has no price of its own, so it is shown at the average of the priced nights just before it in the same open stretch.</li>
       <li>"What's been happening" comes from comparing each daily check with the one before, and keeps everything since tracking began. A night that turns unavailable may also have been closed by the host; Airbnb doesn't show the difference.</li>
       <li>When a night that was open gets booked, the last price seen for it is kept and used as its likely booking price. These fill in as the daily checks pile up.</li>
       <li>Calls: <b>Reduce</b> when you are more than 10% above peers while they still have room, or above them with a week or less to go. <b>Increase</b> when peers are mostly booked and you are at or below their price. Otherwise <b>Keep</b>. Suggested prices are rounded to $5.</li>
@@ -306,6 +306,27 @@ const addDays = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toI
 const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
 const r5 = (v) => Math.round(v / 5) * 5;
 
+// A night no stay can start on (minimum stay, or a booking the next night) has no price of its own. The stay that covers it
+// would repeat the night before's price, which usually runs into the weekend and looks like a spike, so show it at the
+// average of the priced nights just before it in the same open stretch (or just after it, if it starts the stretch).
+const evenCovered = (rows) => {
+  const by = {};
+  for (const r of rows) (by[r.listing_id] = by[r.listing_id] || []).push(r);
+  for (const L of Object.values(by)) {
+    L.sort((a, b) => (a.night < b.night ? -1 : a.night > b.night ? 1 : 0));
+    const priced = (j, n) => j >= 0 && j < L.length && L[j].open && L[j].price != null && L[j].night === n;
+    for (let i = 0; i < L.length; i++) {
+      const r = L[i];
+      if (!r.open || r.price != null || r.price_shown == null) continue;
+      let run = [];
+      for (let j = i - 1, n = addDays(r.night, -1); priced(j, n); j--, n = addDays(n, -1)) run.push(L[j].price);
+      if (!run.length) for (let j = i + 1, n = addDays(r.night, 1); priced(j, n); j++, n = addDays(n, 1)) run.push(L[j].price);
+      if (run.length) r.price_shown = Math.round((run.reduce((a, b) => a + b, 0) / run.length) * 100) / 100;
+    }
+  }
+  return rows;
+};
+
 dash.calc('nights', {
   title: 'Every house, every night, latest check',
   description: 'One row per house and night in the latest check: open or not, today\'s price per night for a stay starting that night, and the last price seen before it was booked.',
@@ -318,7 +339,7 @@ dash.calc('nights', {
       const k = r.listing_id + '|' + r.checkin, v = num(r.per_night_usd);
       if (r.scrape_date === last) {
         cur[k] = v;
-        // A night no stay can start on (minimum stay, gap before a booking) takes the price of the stay that covers it.
+        // A night no stay can start on (minimum stay, gap before a booking): price of the stay that covers it, evened out below.
         for (let i = 1; i < (num(r.nights) || 1); i++) cover[r.listing_id + '|' + addDays(r.checkin, i)] = v;
       }
       if (!seen[k] || r.scrape_date > seen[k].d) seen[k] = { v, d: r.scrape_date };
@@ -327,12 +348,12 @@ dash.calc('nights', {
     const lastSeen = (k) => (seen[k] && (!seenCov[k] || seen[k].d >= seenCov[k].d) ? seen[k] : seenCov[k] || null);
     const wasOpen = new Set();
     for (const a of availability) if (a.scrape_date < last && a.state === 'O') wasOpen.add(a.listing_id + '|' + a.night);
-    return availability.filter((a) => a.scrape_date === last).map((a) => {
+    return evenCovered(availability.filter((a) => a.scrape_date === last).map((a) => {
       const k = a.listing_id + '|' + a.night, open = a.state === 'O';
       const booked_since = !open && wasOpen.has(k), lp = booked_since ? lastSeen(k) : null;
       return { scrape_date: last, listing_id: a.listing_id, night: a.night, open: open ? 1 : 0, price: open ? cur[k] ?? null : null, price_shown: open ? cur[k] ?? cover[k] ?? null : null,
         booked_since: booked_since ? 1 : 0, last_price: lp ? lp.v : null, last_seen: lp ? lp.d : null };
-    });
+    }));
   }
 });
 
@@ -543,9 +564,11 @@ const finalNights = (prices, availability, listings, fromMonth) => {
   }
   return Object.keys(fin).map((k) => {
     const [lid, night] = k.split('|'), f = fin[k], open = f.st === 'O';
-    let v = open ? at(k, f.s) : null;
-    if (v == null && openAt[k]) { const ss = openAt[k].sort(); for (let i = ss.length - 1; i >= 0 && v == null; i--) v = at(k, ss[i]); }
-    return { lid, night, open, v, s: f.s, role: role[lid] };
+    let v = null, own = false;
+    const tryAt = (sd) => { const x = at(k, sd); if (x != null) { v = x; own = !!(PD[k] && PD[k][sd] != null); } };
+    if (open) tryAt(f.s);
+    if (v == null && openAt[k]) { const ss = openAt[k].sort(); for (let i = ss.length - 1; i >= 0 && v == null; i--) tryAt(ss[i]); }
+    return { lid, night, open, v, own, s: f.s, role: role[lid] };
   });
 };
 
@@ -557,9 +580,9 @@ dash.calc('pastnights', {
     const last = availability.reduce((m, r) => (r.scrape_date > m ? r.scrape_date : m), '');
     if (!last) return [];
     const first = availability.reduce((m, r) => (r.scrape_date === last && (!m || r.night < m) ? r.night : m), '');
-    return finalNights(prices, availability, listings, monthAdd(last.slice(0, 7), -1)).filter((x) => x.night < first)
-      .map((x) => ({ scrape_date: x.s, listing_id: x.lid, night: x.night, open: x.open ? 1 : 0, price: x.open ? x.v : null, price_shown: x.open ? x.v : null,
-        booked_since: !x.open && x.v != null ? 1 : 0, last_price: x.open ? null : x.v, last_seen: null, past: 1 }))
+    return evenCovered(finalNights(prices, availability, listings, monthAdd(last.slice(0, 7), -1)).filter((x) => x.night < first)
+      .map((x) => ({ scrape_date: x.s, listing_id: x.lid, night: x.night, open: x.open ? 1 : 0, price: x.open && x.own ? x.v : null, price_shown: x.open ? x.v : null,
+        booked_since: !x.open && x.v != null ? 1 : 0, last_price: x.open ? null : x.v, last_seen: null, past: 1 })))
       .sort((a, b) => (a.night < b.night ? -1 : a.night > b.night ? 1 : a.listing_id < b.listing_id ? -1 : 1));
   }
 });
@@ -781,7 +804,7 @@ dash.draw('gap-cards', (box) => {
       tb.appendChild(tr);
     }
     t.appendChild(tb); det.appendChild(t);
-    if (g.nights > 1) det.appendChild(el('div', 'per', '* No stay can start that night; price of the stay that covers it.')); card.appendChild(det);
+    if (g.nights > 1) det.appendChild(el('div', 'per', '* No stay can start that night; shown at the average of the nights around it.')); card.appendChild(det);
     box.appendChild(card);
   }
 });
@@ -846,7 +869,7 @@ dash.draw('date-chart', (box) => {
   const thumbOf = (L) => { if (/^(\/_blob\/[0-9a-f]+|thumbs\/\d+\.jpg)$/.test(L.thumb || '')) { const im = el('img', 'nt-th'); im.src = L.thumb; im.alt = ''; return im; } return el('span', 'nt-th'); };
   const head = (r) => fmtDow(r.t) + (r.past ? ' · past, as of ' + fmtDay(P(r.checked)) : act[r.night] ? ' · ' + ACT[act[r.night]] : '');
   const foot = (r) => 'Peer median ' + (r.peer_median_shown != null ? usd(r.peer_median_shown) : '–') + ' · ' + r.peers_booked + ' of ' + r.peers + ' peers booked';
-  const brief = (r) => [head(r), 'You: ' + (r.past && r.me_open ? 'not booked' + (r.mine_shown != null ? ', last at ' + usd(r.mine_shown) : '') : r.mine_shown != null ? usd(r.mine_shown) + (r.mine == null ? ' (part of a longer stay)' : '') : r.me_open ? 'open, no price' : r.mine_booked != null ? 'booked, likely at ' + usd(r.mine_booked) + ' (last price seen)' : 'booked'), foot(r)];
+  const brief = (r) => [head(r), 'You: ' + (r.past && r.me_open ? 'not booked' + (r.mine_shown != null ? ', last at ' + usd(r.mine_shown) : '') : r.mine_shown != null ? usd(r.mine_shown) + (r.mine == null ? ' (average of the nights around it)' : '') : r.me_open ? 'open, no price' : r.mine_booked != null ? 'booked, likely at ' + usd(r.mine_booked) + ' (last price seen)' : 'booked'), foot(r)];
   // Open night of yours: you and every peer, highest first; booked peers after, at their last price.
   const detail = (r) => {
     const xs = (byNight[r.night] || []).map((z) => { const L = info[z.listing_id], open = +z.open === 1;
@@ -859,7 +882,7 @@ dash.draw('date-chart', (box) => {
     for (const z of open) w.appendChild(line(z, z.v != null ? usd(z.v) + (z.cov ? '*' : '') : 'no price'));
     if (bk.length) { w.appendChild(el('div', 'nt-s', 'Booked')); for (const z of bk) w.appendChild(line(z, z.v != null ? 'booked, likely ' + usd(z.v) : 'booked, price never seen')); }
     w.appendChild(el('div', 'nt-f', foot(r)));
-    if (open.some((z) => z.cov)) w.appendChild(el('div', 'nt-f', '* No stay can start that night; price of the stay that covers it.'));
+    if (open.some((z) => z.cov)) w.appendChild(el('div', 'nt-f', '* No stay can start that night; shown at the average of the nights around it.'));
     if (bk.length) w.appendChild(el('div', 'nt-f', (bk.some((z) => z.v != null) ? 'Likely = last price seen before the booking; it counts in the median and range. ' : '') + (bk.some((z) => z.v == null) ? 'Never seen = booked before the daily checks saw it open.' : '')));
     return w;
   };
