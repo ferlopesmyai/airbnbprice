@@ -291,6 +291,7 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
     <ul>
       <li>Every day the price of each house is checked for every check-in date in the next 3 months (as far as the Apify scan reaches), for 2 adults, and kept. Price per night is the Airbnb total with all fees, before taxes, divided by the nights quoted (usually the minimum stay). A night no stay can start on, because of a minimum stay or a booking right after it, has no price of its own, so it is shown at the average of the priced nights just before it in the same open stretch.</li>
       <li>"What's been happening" comes from comparing each daily check with the one before, and keeps everything since tracking began. A night that turns unavailable may also have been closed by the host; Airbnb doesn't show the difference.</li>
+      <li>An open night too short for any stay, such as one night between two bookings when the minimum stay is 2 nights, can't actually be booked. It gets no card, isn't shaded as open, and doesn't count as booked.</li>
       <li>When a night that was open gets booked, the last price seen for it is kept and used as its likely booking price. These fill in as the daily checks pile up.</li>
       <li>Calls: <b>Reduce</b> when you are more than 10% above peers while they still have room, or above them with a week or less to go. <b>Increase</b> when peers are mostly booked and you are at or below their price. Otherwise <b>Keep</b>. Suggested prices are rounded to $5.</li>
       <li>Peers leave out "1221AB (2nd listing)", the same house as "1221 Ab", and "Themed villa (Julie)", whose calendar is closed.</li>
@@ -327,6 +328,25 @@ const evenCovered = (rows) => {
   return rows;
 };
 
+// An open stretch where no stay can be priced at all, such as one night between bookings when the minimum stay is 2,
+// can't actually be booked. Mark it 'stuck' (not booked, but not really open either). Stretches that run to the end of the
+// scan are left alone, since the stay that would fit them may end past what the scan sees.
+const markStuck = (rows) => {
+  const by = {};
+  for (const r of rows) (by[r.listing_id] = by[r.listing_id] || []).push(r);
+  for (const L of Object.values(by)) {
+    L.sort((a, b) => (a.night < b.night ? -1 : a.night > b.night ? 1 : 0));
+    for (let i = 0; i < L.length; ) {
+      if (!L[i].open) { i++; continue; }
+      let j = i; while (j + 1 < L.length && L[j + 1].open && L[j + 1].night === addDays(L[j].night, 1)) j++;
+      const next = L[j + 1], closed = next && !next.open && next.night === addDays(L[j].night, 1);
+      if (closed && L.slice(i, j + 1).every((r) => r.price_shown == null)) for (let k = i; k <= j; k++) L[k].stuck = 1;
+      i = j + 1;
+    }
+  }
+  return rows;
+};
+
 dash.calc('nights', {
   title: 'Every house, every night, latest check',
   description: 'One row per house and night in the latest check: open or not, today\'s price per night for a stay starting that night, and the last price seen before it was booked.',
@@ -348,12 +368,12 @@ dash.calc('nights', {
     const lastSeen = (k) => (seen[k] && (!seenCov[k] || seen[k].d >= seenCov[k].d) ? seen[k] : seenCov[k] || null);
     const wasOpen = new Set();
     for (const a of availability) if (a.scrape_date < last && a.state === 'O') wasOpen.add(a.listing_id + '|' + a.night);
-    return evenCovered(availability.filter((a) => a.scrape_date === last).map((a) => {
+    return markStuck(evenCovered(availability.filter((a) => a.scrape_date === last).map((a) => {
       const k = a.listing_id + '|' + a.night, open = a.state === 'O';
       const booked_since = !open && wasOpen.has(k), lp = booked_since ? lastSeen(k) : null;
       return { scrape_date: last, listing_id: a.listing_id, night: a.night, open: open ? 1 : 0, price: open ? cur[k] ?? null : null, price_shown: open ? cur[k] ?? cover[k] ?? null : null,
-        booked_since: booked_since ? 1 : 0, last_price: lp ? lp.v : null, last_seen: lp ? lp.d : null };
-    }));
+        booked_since: booked_since ? 1 : 0, last_price: lp ? lp.v : null, last_seen: lp ? lp.d : null, stuck: 0 };
+    })));
   }
 });
 
@@ -372,15 +392,15 @@ function byNightRows(nights, listings) {
     const role = roleOf(listings), by = {};
     for (const r of nights) {
       if (role[r.listing_id] == null || role[r.listing_id] === 'skip') continue;
-      const c = (by[r.night] = by[r.night] || { mine: null, mine_shown: null, mine_booked: null, me_open: 0, vals: [], shown: [], booked: 0, peers: 0, past: 0, checked: '' });
+      const c = (by[r.night] = by[r.night] || { mine: null, mine_shown: null, mine_booked: null, me_open: 0, me_stuck: 0, vals: [], shown: [], booked: 0, peers: 0, past: 0, checked: '' });
       if (r.past) c.past = 1; if (r.scrape_date > c.checked) c.checked = r.scrape_date;
-      if (role[r.listing_id] === 'me') { c.mine = r.price; c.mine_shown = r.price_shown; c.me_open = r.open; c.mine_booked = !r.open && r.booked_since ? r.last_price : null; continue; }
+      if (role[r.listing_id] === 'me') { c.mine = r.price; c.mine_shown = r.price_shown; c.me_open = r.open && !r.stuck ? 1 : 0; c.me_stuck = r.stuck ? 1 : 0; c.mine_booked = !r.open && r.booked_since ? r.last_price : null; continue; }
       c.peers++; if (!r.open) c.booked++;
       const v = peerVal(r); if (v != null) c.vals.push(v);
       const w = peerShown(r); if (w != null) c.shown.push(w);
     }
     return Object.keys(by).sort().map((n) => { const c = by[n]; return {
-      night: n, mine: c.mine, mine_shown: c.mine_shown, mine_booked: c.mine_booked, me_open: c.me_open, peer_median: med(c.vals), peer_median_shown: med(c.shown),
+      night: n, mine: c.mine, mine_shown: c.mine_shown, mine_booked: c.mine_booked, me_open: c.me_open, me_stuck: c.me_stuck, peer_median: med(c.vals), peer_median_shown: med(c.shown),
       shown_min: c.shown.length ? Math.min(...c.shown) : null, shown_max: c.shown.length ? Math.max(...c.shown) : null,
       peer_min: c.vals.length ? Math.min(...c.vals) : null, peer_max: c.vals.length ? Math.max(...c.vals) : null,
       peers_priced: c.vals.length, peers_booked: c.booked, peers: c.peers, past: c.past, checked: c.checked || null }; });
@@ -869,17 +889,17 @@ dash.draw('date-chart', (box) => {
   const thumbOf = (L) => { if (/^(\/_blob\/[0-9a-f]+|thumbs\/\d+\.jpg)$/.test(L.thumb || '')) { const im = el('img', 'nt-th'); im.src = L.thumb; im.alt = ''; return im; } return el('span', 'nt-th'); };
   const head = (r) => fmtDow(r.t) + (r.past ? ' · past, as of ' + fmtDay(P(r.checked)) : act[r.night] ? ' · ' + ACT[act[r.night]] : '');
   const foot = (r) => 'Peer median ' + (r.peer_median_shown != null ? usd(r.peer_median_shown) : '–') + ' · ' + r.peers_booked + ' of ' + r.peers + ' peers booked';
-  const brief = (r) => [head(r), 'You: ' + (r.past && r.me_open ? 'not booked' + (r.mine_shown != null ? ', last at ' + usd(r.mine_shown) : '') : r.mine_shown != null ? usd(r.mine_shown) + (r.mine == null ? ' (average of the nights around it)' : '') : r.me_open ? 'open, no price' : r.mine_booked != null ? 'booked, likely at ' + usd(r.mine_booked) + ' (last price seen)' : 'booked'), foot(r)];
+  const brief = (r) => [head(r), 'You: ' + (r.past && r.me_open ? 'not booked' + (r.mine_shown != null ? ', last at ' + usd(r.mine_shown) : '') : r.me_stuck ? 'open, but too short to book (minimum stay)' : r.mine_shown != null ? usd(r.mine_shown) + (r.mine == null ? ' (average of the nights around it)' : '') : r.me_open ? 'open, no price' : r.mine_booked != null ? 'booked, likely at ' + usd(r.mine_booked) + ' (last price seen)' : 'booked'), foot(r)];
   // Open night of yours: you and every peer, highest first; booked peers after, at their last price.
   const detail = (r) => {
     const xs = (byNight[r.night] || []).map((z) => { const L = info[z.listing_id], open = +z.open === 1;
-      return { L, mine: L.mine === '1', open, v: open ? z.price_shown : z.last_price, cov: open && z.price == null && z.price_shown != null }; });
+      return { L, mine: L.mine === '1', open, v: open ? z.price_shown : z.last_price, cov: open && z.price == null && z.price_shown != null, stuck: open && +z.stuck === 1 }; });
     const byV = (a, b) => (b.v ?? -1) - (a.v ?? -1);
     const open = xs.filter((z) => z.open).sort(byV), bk = xs.filter((z) => !z.open).sort(byV);
     const w = el('div', 'nt'); w.appendChild(el('div', 'nt-h', head(r)));
     if (r.past && open.length) w.appendChild(el('div', 'nt-s', 'Not booked'));
     const line = (z, txt) => { const d = el('div', 'nt-r' + (z.mine ? ' me' : '') + (z.open ? '' : ' nb')); d.append(thumbOf(z.L), el('span', 'nt-n', z.mine ? 'You' : z.L.listing), el('span', 'nt-p', txt)); return d; };
-    for (const z of open) w.appendChild(line(z, z.v != null ? usd(z.v) + (z.cov ? '*' : '') : 'no price'));
+    for (const z of open) w.appendChild(line(z, z.v != null ? usd(z.v) + (z.cov ? '*' : '') : z.stuck ? 'too short to book' : 'no price'));
     if (bk.length) { w.appendChild(el('div', 'nt-s', 'Booked')); for (const z of bk) w.appendChild(line(z, z.v != null ? 'booked, likely ' + usd(z.v) : 'booked, price never seen')); }
     w.appendChild(el('div', 'nt-f', foot(r)));
     if (open.some((z) => z.cov)) w.appendChild(el('div', 'nt-f', '* No stay can start that night; shown at the average of the nights around it.'));
@@ -1101,7 +1121,7 @@ dash.draw('booked-chart', (box) => {
     const r = nightAt(ev, svg, rows, m.l, dx); if (!r) return;
     hair.attr('x1', x(r.t) + dx / 2).attr('x2', x(r.t) + dx / 2).style('opacity', 1);
     tip(box, [fmtDow(r.t) + (r.past ? ' · past, as of ' + fmtDay(P(r.checked)) : ''), r.peers_booked + ' of ' + r.peers + ' peers booked',
-      'Your house: ' + (r.past ? (r.me_open ? 'not booked' : 'booked') : r.me_open ? 'open' + (act[r.night] ? ' (' + ACT[act[r.night]].toLowerCase() + ')' : '') : 'booked')], ev);
+      'Your house: ' + (r.past ? (r.me_open ? 'not booked' : 'booked') : r.me_open ? 'open' + (act[r.night] ? ' (' + ACT[act[r.night]].toLowerCase() + ')' : '') : r.me_stuck ? 'open, but too short to book' : 'booked')], ev);
   };
   svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
     .on('pointermove', show).on('pointerdown', show).on('pointerleave', () => { hair.style('opacity', 0); untip(box); });
