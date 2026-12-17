@@ -52,7 +52,10 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
       fetch('data/' + n + '.csv', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(n); return r.text(); })
         .then((t) => { D[n] = { status: 'ok', data: d3.csvParse(t.replace(/\r/g, ''), blank) }; })
         .catch(() => { D[n] = { status: 'error' }; }))).then(run);
-    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(drawAll, 150); });
+    // Redraw only when the width changes. On iPhone the toolbar hides and shows while scrolling, which fires
+    // resize with the same width; redrawing then reset opened cards and made the page jump.
+    let t, lastW = document.documentElement.clientWidth;
+    addEventListener('resize', () => { const w = document.documentElement.clientWidth; if (w === lastW) return; lastW = w; clearTimeout(t); t = setTimeout(drawAll, 150); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
   });
 })();
@@ -200,6 +203,7 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .npanel{margin-top:10px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);padding:10px 12px;font-size:.85rem;line-height:1.45}
 .pp .npanel .nt-n{max-width:none}
 .pp .npanel .nhint{color:var(--color-fg-muted)}
+.pp .npanel{box-sizing:border-box}
 .pp .npanel .nt{max-width:none;min-width:0}
 @media (min-width:640px){.pp .npanel .nt,.pp .npanel .nv,.pp .npanel .bk-p{max-width:520px}}
 .pp .cv-r{margin-bottom:8px}
@@ -282,7 +286,7 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 
   <section id="by-date">
     <h2>Night by night</h2>
-    <p class="sub">Your price against the typical peer for each night. Left of the dashed line is history. Shaded columns are nights you are still open, colored by the call on their card. A booked peer counts at its last price seen, roughly what it sold for. Pick a month to zoom in, then tap or slide on the chart (or step with ‹ ›) to see every house that night. Tap a house to open it on Airbnb.</p>
+    <p class="sub">Your price against the typical peer for each night. Left of the dashed line is history. Shaded columns are nights you are still open, colored by the call on their card. A booked peer counts at its last price seen, roughly what it sold for. Pick a month to zoom in, then tap or slide sideways on the chart (or step with ‹ ›) to see every house that night. Tap a house to open it on Airbnb.</p>
     <div class="legend"><span><i class="sw sw-me"></i>Your price</span><span><i class="sw" style="background:var(--cds-chart-muted)"></i>Peer median</span><span><i class="sw" style="background:var(--cds-chart-muted);opacity:.35"></i>Peer range</span></div>
     <div class="legend"><span class="lg-sep">Your open nights:</span><span><i class="sw sw-gap" style="background:var(--color-warn)"></i>Reduce</span><span><i class="sw sw-gap" style="background:var(--you)"></i>Keep</span><span><i class="sw sw-gap" style="background:var(--color-ok)"></i>Increase</span><span><i class="sw sw-gap" style="background:var(--cds-chart-muted)"></i>Past, not booked</span></div>
     <div class="chart" data-draw="date-chart" data-source="chartdays"></div>
@@ -812,6 +816,7 @@ dash.draw('s-chips', (box) => {
 });
 txt('s-horizon', (r) => String(r.nights));
 
+const openGapNights = new Set();
 dash.draw('gap-cards', (box) => {
   setYou();
   const d = dash.data('gaps'); box.replaceChildren();
@@ -840,6 +845,8 @@ dash.draw('gap-cards', (box) => {
     const myId = ((dash.data('bylisting').data || []).find((l) => l.mine === '1') || {}).listing_id, gh = g.nights >= 2 ? roomUrl(myId, g.first_night, g.nights) : null;
     if (gh) card.appendChild(extLink(gh, 'glink', 'See these dates on Airbnb \u2197'));
     const det = el('details', 'nights'); det.appendChild(el('summary', null, 'Night by night'));
+    if (openGapNights.has(g.first_night)) det.open = true;
+    det.addEventListener('toggle', () => { if (det.open) openGapNights.add(g.first_night); else openGapNights.delete(g.first_night); });
     const t = el('table'); const hr = el('tr'); ['Night', 'You', 'Peers', 'Booked'].forEach((h) => hr.appendChild(el('th', null, h))); const th = el('thead'); th.appendChild(hr); t.appendChild(th);
     const tb = el('tbody');
     for (let i = 0; i < g.nights; i++) {
@@ -886,7 +893,7 @@ const chartRows = (d) => { const rows = d.data.map((r) => ({ ...r, t: P(r.night)
 
 // Charts, made for a phone: month chips to zoom in, one selected night shared by both charts, and a panel under each chart
 // with ‹ › to step night by night. Every house in a panel opens on Airbnb in a new tab.
-const chartView = { range: 'all', night: null }, chartHooks = {};
+const chartView = { range: 'all', night: null, minH: {} }, chartHooks = {};
 const roomUrl = (id, checkIn, nights) => (/^\d+$/.test(String(id || '')) ? 'https://www.airbnb.com/rooms/' + id + (checkIn ? '?check_in=' + checkIn + '&check_out=' + addDays(checkIn, nights || 2) + '&adults=2' : '') : null);
 const extLink = (href, cls, ...kids) => { const a = el('a', cls); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.append(...kids); return a; };
 const thumbOf = (L) => { if (L && /^(\/_blob\/[0-9a-f]+|thumbs\/\d+\.jpg)$/.test(L.thumb || '')) { const im = el('img', 'nt-th'); im.src = L.thumb; im.alt = ''; return im; } return el('span', 'nt-th'); };
@@ -909,7 +916,23 @@ const rangeChips = (months) => {
 };
 const pickNight = (night) => { if (!night || night === chartView.night) return; chartView.night = night; Object.values(chartHooks).forEach((h) => h.select()); };
 // Tap, slide a finger, or hover with a mouse: the night under it becomes the selected night.
-const bindPick = (rect, svg, rows, left, dx) => { const f = (ev) => { const r = nightAt(ev, svg, rows, left, dx); if (r) pickNight(r.night); }; rect.on('pointerdown', f).on('pointermove', f); };
+const bindPick = (rect, svg, rows, left, dx) => {
+  const f = (ev) => { const r = nightAt(ev, svg, rows, left, dx); if (r) pickNight(r.night); };
+  let t0 = null;
+  rect.on('pointerdown', (ev) => { if (ev.pointerType === 'mouse') f(ev); else t0 = { x: ev.clientX, y: ev.clientY, t: Date.now(), slide: false }; })
+    .on('pointermove', (ev) => {
+      if (ev.pointerType === 'mouse') { f(ev); return; }
+      if (!t0) return;
+      const mx = Math.abs(ev.clientX - t0.x), my = Math.abs(ev.clientY - t0.y);
+      if (!t0.slide && mx > 10 && mx > my * 1.5) t0.slide = true;
+      if (t0.slide) f(ev);
+    })
+    .on('pointerup', (ev) => { if (ev.pointerType !== 'mouse' && t0 && !t0.slide && Math.abs(ev.clientX - t0.x) < 10 && Math.abs(ev.clientY - t0.y) < 10 && Date.now() - t0.t < 700) f(ev); t0 = null; })
+    .on('pointercancel', () => { t0 = null; });
+};
+// A panel never gets shorter while the page is open (at the same width), so stepping through nights
+// doesn't move what's below it.
+const steadyPanel = (panel, key, W) => { const k = key + W, h = panel.getBoundingClientRect().height; chartView.minH[k] = Math.max(chartView.minH[k] || 0, h); panel.style.minHeight = chartView.minH[k] + 'px'; };
 const nightNav = (rows, r, sub) => {
   const i = rows.indexOf(r), h = el('div', 'nv'), l = el('div', 'nv-l');
   const b = (txt, aria, j) => { const x = el('button', 'nv-b', txt); x.type = 'button'; x.setAttribute('aria-label', aria); if (j < 0 || j >= rows.length) x.disabled = true; else x.addEventListener('click', () => pickNight(rows[j].night)); return x; };
@@ -987,7 +1010,8 @@ dash.draw('date-chart', (box) => {
       if (r.mine_shown != null) mark.attr('cx', cx(r)).attr('cy', y(r.mine_shown)).style('opacity', 1); else mark.style('opacity', 0);
       if (r.peer_median_shown != null) pmark.attr('cx', cx(r)).attr('cy', y(r.peer_median_shown)).style('opacity', 1); else pmark.style('opacity', 0);
       const body = byNight[r.night] ? [detail(r)] : brief(r).map((t) => el('div', null, t));
-      panel.replaceChildren(nightNav(rows, r, navSub(r, act)), ...body, el('div', 'nhint', 'Tap or slide on the chart, or use ‹ › to step a night. Tap a house to open it on Airbnb.'));
+      panel.replaceChildren(nightNav(rows, r, navSub(r, act)), ...body, el('div', 'nhint', 'Tap or slide sideways on the chart, or use ‹ › to step a night. Tap a house to open it on Airbnb.'));
+      steadyPanel(panel, 'date', W);
     };
     chartHooks.date = { paint, select };
     bindPick(svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent'), svg, rows, m.l, dx);
@@ -1215,6 +1239,7 @@ dash.draw('booked-chart', (box) => {
         p.appendChild(w);
       }
       panel.replaceChildren(nightNav(rows, r, navSub(r, act)), p);
+      steadyPanel(panel, 'booked', W);
     };
     chartHooks.booked = { paint, select };
     bindPick(svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent'), svg, rows, m.l, dx);
