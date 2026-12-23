@@ -358,7 +358,7 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
       <li>Every day the price of each house is checked for every check-in date in the next 3 months, for 2 adults, and kept. Price per night is the Airbnb total with all fees, before taxes, divided by the nights quoted (usually the minimum stay). A night no stay can start on has no price of its own, so it is shown at the average of the priced nights just before it in the same open stretch.</li>
       <li>You are compared with 17 houses at the same resort: five with 5 bedrooms, seven with 6 (your size) and five with 7. Averages count open houses at today's price and booked houses at the last price seen before the booking. A house booked before tracking began has no price and is left out of the average, so some nights rest on two or three houses.</li>
       <li>The 6-bedroom houses have been tracked since Nov 23, the 5- and 7-bedroom houses since Dec 22.</li>
-      <li><b>Suggested price:</b> each open night is judged on its own. The target is the average of that night's 5-, 6- and 7-bedroom averages, each size counting the same. Your 6 bedrooms sit in the middle, so that is a fair price for your house. A size with only one known price that night (gray in the table) isn't counted, and then the 6-bedroom average is used. Add 5% when 40% or more of all the houses are booked, or 10% from 70% (no 5% in the last 7 days), but never go over the 7-bedroom average. If your price would move by 10% or less to get there, it is close enough and stays as it is. Otherwise the target is suggested, rounded to $5.</li>
+      <li><b>Suggested price:</b> each open night is judged on its own. The target is the average of that night's 5-, 6- and 7-bedroom averages, each size counting the same. Your 6 bedrooms sit in the middle, so that is a fair price for your house. A size with only one known price that night (gray in the table) isn't counted, and then the 6-bedroom average is used. Only prices count: the live price of an open house, or the last price seen before a house was booked. How many houses are booked makes no difference. If your price would move by 10% or less to get there, it is close enough and stays as it is. Otherwise the target is suggested, rounded to $5.</li>
       <li>Your price for a night is what a guest pays per night for the shortest stay starting that night, usually 2 to 4 nights. So changing the rate of one night also moves the price of the night or two before it.</li>
       <li>A night no stay can start on, such as the last night before a booking, gets no suggestion of its own. It goes with the night before.</li>
       <li>The suggestion doesn't know about reviews, photos or special events. It is a starting point for the conversation with your manager.</li>
@@ -484,36 +484,32 @@ dash.calc('bydate', {
 const CLOSE = 0.1;
 dash.calc('plan', {
   title: 'Your open nights and the suggested price',
-  description: 'One row per open night in your calendar: the average price of the 5-, 6- and 7-bedroom houses, your price, and the suggested price for that night. Target: the average of the 5-, 6- and 7-bedroom averages that night, each size counting the same (a size with only one known price is not counted, and then the 6-bedroom average is used), plus 5% when 40% or more of all the houses are booked or 10% from 70% (no 5% in the last 7 days), never over the 7-bedroom average. If your price would move by 10% or less to reach the target it is kept, otherwise the target is suggested, rounded to $5. first_night and last_night are the open window the night belongs to. sold_with is filled when no stay can start that night: it goes with the stay that starts on that earlier night, so it gets no suggestion of its own.',
+  description: 'One row per open night in your calendar: the average price of the 5-, 6- and 7-bedroom houses, your price, and the suggested price for that night. Target: the average of the 5-, 6- and 7-bedroom averages that night, each size counting the same (a size with only one known price is not counted, and then the 6-bedroom average is used). Only prices count, not how many houses are booked. If your price would move by 10% or less to reach the target it is kept, otherwise the target is suggested, rounded to $5. first_night and last_night are the open window the night belongs to. sold_with is filled when no stay can start that night: it goes with the stay that starts on that earlier night, so it gets no suggestion of its own.',
   inputs: ['bydate'],
   fn: (bydate) => {
     const runs = []; let cur = null;
     for (const d of bydate) { if (d.me_open) { if (!cur) { cur = []; runs.push(cur); } cur.push(d); } else cur = null; }
-    const pct = (x) => Math.round(Math.abs(x) * 100) + '%';
     return runs.flatMap((run) => run.map((d, i) => {
-      const lead = daysBetween(d.checked, d.night), sum = (k) => SIZES.reduce((t, z) => t + d[k + z], 0), a5 = d.avg_5, a6 = d.avg_6, a7 = d.avg_7, my = d.mine_shown;
-      const booked = sum('houses_') ? sum('booked_') / sum('houses_') : 0, markup = booked >= 0.7 ? 0.1 : booked >= 0.4 && lead > 7 ? 0.05 : 0;
+      const a5 = d.avg_5, a6 = d.avg_6, a7 = d.avg_7, my = d.mine_shown;
       // All three sizes count the same. Your 6 bedrooms sit in the middle, so their average is a fair price for your house. A size with a
       // single known price could swing it, so it isn't counted. Without the 5s or the 7s the average would lean to one side, so then only
       // your own size counts (or the middle of the other two).
       const [s5, s6, s7] = SIZES.map((z) => (d['priced_' + z] > 1 ? d['avg_' + z] : null)), all = s5 != null && s6 != null && s7 != null, mid = s5 != null && s7 != null ? (s5 + s7) / 2 : null;
-      const base = all ? (s5 + s6 + s7) / 3 : s6 ?? mid ?? a6 ?? a5 ?? a7, from0 = all ? 'the average of the three sizes' : s6 != null || (mid == null && a6 != null) ? 'the 6-bedroom average' : 'the average of the other sizes';
-      let target = base != null ? base * (1 + markup) : null, capped = false;
-      if (target != null && s7 != null && s7 >= base && target > s7) { target = s7; capped = true; }
+      const base = all ? (s5 + s6 + s7) / 3 : s6 ?? mid ?? a6 ?? a5 ?? a7 ?? null, from0 = all ? 'the average of the three sizes' : s6 != null || (mid == null && a6 != null) ? 'the 6-bedroom average' : 'the average of the other sizes';
       const o = { night: d.night, first_night: run[0].night, last_night: run[run.length - 1].night };
       for (const z of SIZES) { o['avg_' + z] = d['avg_' + z] != null ? Math.round(d['avg_' + z]) : null; o['priced_' + z] = d['priced_' + z]; }
-      o.booked_pct = Math.round(booked * 100); o.my_price = my != null ? Math.round(my) : null;
+      o.my_price = my != null ? Math.round(my) : null;
       const anchor = d.mine == null && my != null ? run.slice(0, i).reverse().find((q) => q.mine != null) || run.slice(i + 1).find((q) => q.mine != null) : null;
-      o.sold_with = anchor ? anchor.night : null; o.target = target != null ? Math.round(target) : null;
+      o.sold_with = anchor ? anchor.night : null; o.target = base != null ? Math.round(base) : null;
       let action = 'keep', suggested = o.my_price, why;
-      const from = capped ? 'the 7-bedroom average' : from0 + (base != null ? ' ($' + Math.round(base) + ')' : '') + (markup ? ' plus ' + pct(markup) + ' for demand' : '');
+      const from = from0 + (base != null ? ' ($' + Math.round(base) + ')' : '');
       if (anchor) why = 'No stay can start that night, so it goes with the stay before it.';
-      else if (target == null) why = 'No prices to compare with yet.';
-      else if (my == null) { action = 'set'; suggested = r5(target); why = 'Airbnb shows no price for this night. Suggested: ' + from + '.'; }
+      else if (base == null) why = 'No prices to compare with yet.';
+      else if (my == null) { action = 'set'; suggested = r5(base); why = 'Airbnb shows no price for this night. Suggested: ' + from + '.'; }
       else {
-        const gap = target / my - 1, vs = SIZES.filter((z) => d['avg_' + z]).map((z) => { const v = Math.round((my / d['avg_' + z] - 1) * 100); return (v < 0 ? '−' : '+') + Math.abs(v) + '% vs. ' + z + ' BR'; }).join(', ');
-        if (Math.abs(gap) > CLOSE) { action = gap < 0 ? 'reduce' : 'increase'; suggested = r5(target); }
-        why = 'You are ' + vs + '. ' + pct(booked) + ' of the ' + sum('houses_') + ' houses are booked. ' + (action === 'keep' ? 'Close enough to ' : 'Suggested: ') + from + '.';
+        const gap = base / my - 1, vs = SIZES.filter((z) => d['avg_' + z]).map((z) => { const v = Math.round((my / d['avg_' + z] - 1) * 100); return (v < 0 ? '−' : '+') + Math.abs(v) + '% vs. ' + z + ' BR'; }).join(', ');
+        if (Math.abs(gap) > CLOSE) { action = gap < 0 ? 'reduce' : 'increase'; suggested = r5(base); }
+        why = 'You are ' + vs + '. ' + (action === 'keep' ? 'Close enough to ' : 'Suggested: ') + from + '.';
       }
       return { ...o, action, suggested, change_pct: my != null && suggested != null ? Math.round((suggested / o.my_price - 1) * 100) : null, reason: why };
     }));
@@ -851,7 +847,7 @@ dash.draw('plan-cards', (box) => {
       }
       t.appendChild(tb);
     }
-    card.append(hd, t, el('div', 'sh-f', 'Suggested: the average of the three sizes, up to 10% more when many houses are booked. Keep: already within 10% of that. Prices are per night with fees, before taxes.' + (est ? ' ~ No stay can start that night, so it goes with the night before.' : '') + (thin ? ' Gray: one known price only, not counted.' : '')));
+    card.append(hd, t, el('div', 'sh-f', 'Suggested: the average of the three sizes. Keep: already within 10% of that. Prices are per night with fees, before taxes.' + (est ? ' ~ No stay can start that night, so it goes with the night before.' : '') + (thin ? ' Gray: one known price only, not counted.' : '')));
     box.appendChild(card);
   }
 });
