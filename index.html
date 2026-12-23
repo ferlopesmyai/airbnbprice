@@ -258,11 +258,16 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .sh-t th.mine{color:var(--you)}
 .pp .sh-t td.mine{color:var(--you);font-weight:var(--cds-font-weight-medium)}
 .pp .sh-t td.few{color:var(--color-fg-muted);opacity:.75}
-.pp .sh-t .sg{font-weight:var(--cds-font-weight-medium);color:var(--a);background:color-mix(in srgb,var(--a) 11%,transparent)}
-.pp .sh-t .a-keep .sg{color:var(--color-fg);background:none;font-weight:400}
+.pp .sh-t .sg{font-weight:var(--cds-font-weight-medium);color:var(--a)}
+.pp .sh-t .fix td.sg{background:color-mix(in srgb,var(--a) 20%,transparent)}
+.pp .sh-t .a-keep .sg{color:var(--color-fg-muted);background:none;font-weight:400}
+.pp .sh-t .a-keep td.mine{font-weight:400}
+.pp .sh-t .fix td{background:color-mix(in srgb,var(--a) 9%,transparent)}
+.pp .sh-h strong{font-weight:var(--cds-font-weight-medium);color:var(--color-fg)}
 .pp .sh-t .sh-s td{background:color-mix(in srgb,var(--color-fg) 6%,var(--color-panel));font-weight:var(--cds-font-weight-medium);border-bottom-color:var(--color-border-line)}
-.pp .sh-t .sh-s .sg{background:color-mix(in srgb,var(--a) 20%,var(--color-panel))}
-.pp .sh-t .a-keep.a-keep .sh-s .sg{background:color-mix(in srgb,var(--color-fg) 6%,var(--color-panel));font-weight:var(--cds-font-weight-medium)}
+.pp .sh-t .sh-s td{padding-top:5px;padding-bottom:5px}
+.pp .sh-t .sh-s td:first-child{text-align:left}
+.pp .sh-t .sh-s small{font-size:.74rem;font-weight:400;color:var(--color-fg-muted);margin-left:7px}
 .pp .sh-t .sg small{font-size:.7rem;margin-left:4px}
 .pp .sh-t .a-set{--a:var(--you)}
 .pp .sh-f{font-size:.7rem;line-height:1.4;color:var(--color-fg-muted);margin-top:7px}
@@ -306,11 +311,11 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 
   <section id="plan">
     <h2>Open nights and suggested price</h2>
-    <p class="sub">One table per month, ready to screenshot and send. The gray rows sum up each open stretch; the nights are underneath.</p>
+    <p class="sub">One table per month, ready to screenshot and send. Each night is judged on its own, and only the colored ones need a new price.</p>
     <div class="shots" data-draw="plan-cards" data-source="plan"></div>
     <details class="notes sh-why" id="why">
-      <summary>Why these prices</summary>
-      <ul data-draw="plan-why" data-source="blocks"></ul>
+      <summary>Why these nights</summary>
+      <ul data-draw="plan-why" data-source="plan"></ul>
     </details>
   </section>
 
@@ -353,8 +358,9 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
       <li>Every day the price of each house is checked for every check-in date in the next 3 months, for 2 adults, and kept. Price per night is the Airbnb total with all fees, before taxes, divided by the nights quoted (usually the minimum stay). A night no stay can start on has no price of its own, so it is shown at the average of the priced nights just before it in the same open stretch.</li>
       <li>You are compared with 17 houses at the same resort: five with 5 bedrooms, seven with 6 (your size) and five with 7. Averages count open houses at today's price and booked houses at the last price seen before the booking. A house booked before tracking began has no price and is left out of the average, so some nights rest on two or three houses.</li>
       <li>The 6-bedroom houses have been tracked since Nov 23, the 5- and 7-bedroom houses since Dec 22.</li>
-      <li><b>Suggested price:</b> the starting point is the 6-bedroom average for each open stretch. Add 5% when 40% or more of all the houses are booked, or 10% from 70%. In the last 7 days there is no 5% markup. The result stays between the 5-bedroom and 7-bedroom averages. Your nightly prices then all move by the same percentage, rounded to $5, so weekends stay above weekdays.</li>
-      <li>Small differences are left alone: 3% for stays up to 14 days away, 5% up to 45 days, 10% after that, since guests here book late. One step is at most 20% down or 15% up.</li>
+      <li><b>Suggested price:</b> each open night is judged on its own. The target is that night's 6-bedroom average, plus 5% when 40% or more of all the houses are booked, or 10% from 70% (no 5% in the last 7 days). It stays between the 5-bedroom and 7-bedroom averages. If your price is within 10% of the target, it is close enough and stays as it is. Otherwise the target is suggested, rounded to $5.</li>
+      <li>Your price for a night is what a guest pays per night for the shortest stay starting that night, usually 2 to 4 nights. So changing the rate of one night also moves the price of the night or two before it.</li>
+      <li>A night no stay can start on, such as the last night before a booking, gets no suggestion of its own. It goes with the night before.</li>
       <li>The suggestion doesn't know about reviews, photos or special events. It is a starting point for the conversation with your manager.</li>
       <li>A night that turns unavailable may also have been closed by the host; Airbnb doesn't show the difference. An open night too short for any stay, such as one night between two bookings when the minimum stay is 2 nights, isn't listed as open and doesn't count as booked.</li>
       <li>Left out: "1221AB (2nd listing)", the same house as "1221 Ab", and "Themed villa (Julie)", whose calendar was closed.</li>
@@ -474,53 +480,41 @@ dash.calc('bydate', {
   fn: (nights, listings) => byNightRows(nights, listings)
 });
 
-dash.calc('blocks', {
-  title: 'Suggested price for each open stretch',
-  description: 'Each run of open nights in your calendar (long runs are split into parts of up to 10 nights), with your average price, the average of each size, how booked all the houses are, and the suggested change. Target: the 6-bedroom average, plus 5% when 40% or more of all the houses are booked or 10% from 70%, never under the 5-bedroom or over the 7-bedroom average. No markup in the last 7 days unless 70% are booked. Small differences are left alone: 3% up to 14 days ahead, 5% up to 45 days, 10% beyond. A change is at most 20% down or 15% up.',
+// Each open night is judged on its own. A price within CLOSE of the target is left alone.
+const CLOSE = 0.1;
+dash.calc('plan', {
+  title: 'Your open nights and the suggested price',
+  description: 'One row per open night in your calendar: the average price of the 5-, 6- and 7-bedroom houses, your price, and the suggested price for that night. Target: that night\'s 6-bedroom average, plus 5% when 40% or more of all the houses are booked or 10% from 70% (no 5% in the last 7 days), never under the 5-bedroom or over the 7-bedroom average. If your price is within 10% of the target it is kept, otherwise the target is suggested, rounded to $5. first_night and last_night are the open window the night belongs to. sold_with is filled when no stay can start that night: it goes with the stay that starts on that earlier night, so it gets no suggestion of its own.',
   inputs: ['bydate'],
   fn: (bydate) => {
     const runs = []; let cur = null;
     for (const d of bydate) { if (d.me_open) { if (!cur) { cur = []; runs.push(cur); } cur.push(d); } else cur = null; }
-    const parts = runs.flatMap((run) => { const k = Math.ceil(run.length / 10); return Array.from({ length: k }, (_, i) => run.slice(Math.round((i * run.length) / k), Math.round(((i + 1) * run.length) / k))); });
-    return parts.map((b) => {
-      const first = b[0].night, last = b[b.length - 1].night, lead = daysBetween(b[0].checked, first), sum = (k) => b.reduce((s, d) => s + SIZES.reduce((t, z) => t + d[k + z], 0), 0);
-      const my = mean(b.map((d) => d.mine_shown)), a = Object.fromEntries(SIZES.map((z) => [z, mean(b.map((d) => d['avg_' + z]))]));
-      const houses = Math.max(...b.map((d) => SIZES.reduce((t, z) => t + d['houses_' + z], 0))), booked = sum('houses_') ? sum('booked_') / sum('houses_') : null;
-      const base = a['6'] ?? mean([a['5'], a['7']]), pct = (x) => Math.round(Math.abs(x) * 100) + '%';
-      const markup = booked >= 0.7 ? 0.1 : booked >= 0.4 && lead > 7 ? 0.05 : 0;
+    const pct = (x) => Math.round(Math.abs(x) * 100) + '%';
+    return runs.flatMap((run) => run.map((d, i) => {
+      const lead = daysBetween(d.checked, d.night), sum = (k) => SIZES.reduce((t, z) => t + d[k + z], 0), a5 = d.avg_5, a6 = d.avg_6, a7 = d.avg_7, my = d.mine_shown;
+      const booked = sum('houses_') ? sum('booked_') / sum('houses_') : 0, markup = booked >= 0.7 ? 0.1 : booked >= 0.4 && lead > 7 ? 0.05 : 0;
+      // One 6-bedroom price alone is too thin to lean on when the other two sizes have prices.
+      const six = a6 != null && (d.priced_6 > 1 || a5 == null || a7 == null), base = six ? a6 : a5 != null && a7 != null ? (a5 + a7) / 2 : a5 ?? a7;
       let target = base != null ? base * (1 + markup) : null, bound = '';
-      if (target != null && a['5'] != null && a['7'] != null && a['5'] < a['7']) {
-        if (target > a['7']) { target = a['7']; bound = ', held at the 7-bedroom average'; } else if (target < a['5']) { target = a['5']; bound = ', held at the 5-bedroom average'; }
-      }
-      const slack = lead <= 14 ? 0.03 : lead <= 45 ? 0.05 : 0.1, gap = target != null && my ? target / my - 1 : null;
-      const vs = my != null && a['6'] ? my / a['6'] - 1 : null;
-      let action = 'keep', change = 0, why;
-      if (base == null) why = 'No prices to compare with on these nights yet.';
-      else if (my == null) { action = 'set'; change = null; why = 'Airbnb shows no price for these nights. The suggestion is the 6-bedroom average' + (markup ? ' plus ' + pct(markup) : '') + bound + '.'; }
+      if (target != null && a5 != null && a7 != null && a5 < a7) { if (target > a7) { target = a7; bound = 'the 7-bedroom average'; } else if (target < a5) { target = a5; bound = 'the 5-bedroom average'; } }
+      const o = { night: d.night, first_night: run[0].night, last_night: run[run.length - 1].night };
+      for (const z of SIZES) { o['avg_' + z] = d['avg_' + z] != null ? Math.round(d['avg_' + z]) : null; o['priced_' + z] = d['priced_' + z]; }
+      o.booked_pct = Math.round(booked * 100); o.my_price = my != null ? Math.round(my) : null;
+      const anchor = d.mine == null && my != null ? run.slice(0, i).reverse().find((q) => q.mine != null) || run.slice(i + 1).find((q) => q.mine != null) : null;
+      o.sold_with = anchor ? anchor.night : null; o.target = target != null ? Math.round(target) : null;
+      let action = 'keep', suggested = o.my_price, why;
+      const from = bound || (six ? 'the 6-bedroom average' : 'the middle of the 5- and 7-bedroom averages') + (markup ? ' plus ' + pct(markup) + ' for demand' : '');
+      if (anchor) why = 'No stay can start that night, so it goes with the stay before it.';
+      else if (target == null) why = 'No prices to compare with yet.';
+      else if (my == null) { action = 'set'; suggested = r5(target); why = 'Airbnb shows no price for this night. Suggested: ' + from + '.'; }
       else {
-        if (Math.abs(gap) > slack) { action = gap < 0 ? 'reduce' : 'increase'; change = Math.max(-0.2, Math.min(0.15, gap)); }
-        why = (vs == null ? '' : 'You are ' + (Math.abs(vs) < 0.005 ? 'level with' : pct(vs) + (vs > 0 ? ' above' : ' below')) + ' the 6-bedroom average, and ' + pct(booked) + ' of the ' + houses + ' houses are booked. ')
-          + 'Target: the 6-bedroom average' + (markup ? ' plus ' + pct(markup) + ' for demand' : '') + bound + ' ($' + Math.round(target) + '). '
-          + (action !== 'keep' ? (change !== gap ? 'Moved ' + pct(change) + ' for now, the most in one step.' : '') : Math.abs(gap) > 0.05 ? 'You are ' + pct(my / target - 1) + (gap < 0 ? ' over' : ' under') + ' it, but it is ' + lead + ' days away, so there is time.' : 'Your price is close enough.');
+        const gap = my / target - 1, vs = a6 ? my / a6 - 1 : null;
+        if (Math.abs(gap) > CLOSE) { action = gap > 0 ? 'reduce' : 'increase'; suggested = r5(target); }
+        why = (vs != null ? pct(vs) + (vs >= 0 ? ' above' : ' below') + ' the 6-bedroom average, with ' + pct(booked) + ' of the ' + sum('houses_') + ' houses booked. ' : '') + (action === 'keep' ? 'Close enough to ' : 'Suggested: ') + from + '.';
       }
-      const o = { first_night: first, last_night: last, nights: b.length, days_ahead: lead, my_per_night: my != null ? Math.round(my) : null };
-      for (const z of SIZES) o['avg_' + z] = a[z] != null ? Math.round(a[z]) : null;
-      return { ...o, booked_pct: booked != null ? Math.round(booked * 100) : null, markup_pct: Math.round(markup * 100), target_per_night: target != null ? Math.round(target) : null,
-        action, change_pct: change != null ? Math.round(change * 1000) / 10 : null, reason: why.trim() };
-    });
+      return { ...o, action, suggested, change_pct: my != null && suggested != null ? Math.round((suggested / o.my_price - 1) * 100) : null, reason: why };
+    }));
   }
-});
-
-dash.calc('plan', {
-  title: 'Your open nights and the suggested price',
-  description: 'One row per open night in your calendar: the average price of the 5-, 6- and 7-bedroom houses, your price, and the suggested price (your price moved by its stretch\'s suggested change, rounded to $5). estimated = 1 when no stay can start that night, so your price is the average of the nights around it.',
-  inputs: ['bydate', 'blocks'],
-  fn: (bydate, blocks) => blocks.flatMap((b) => bydate.filter((d) => d.me_open && d.night >= b.first_night && d.night <= b.last_night).map((d) => {
-    const base = d.avg_6 ?? mean([d.avg_5, d.avg_7]), o = { night: d.night, first_night: b.first_night };
-    for (const z of SIZES) { o['avg_' + z] = d['avg_' + z] != null ? Math.round(d['avg_' + z]) : null; o['priced_' + z] = d['priced_' + z]; }
-    return { ...o, my_price: d.mine_shown != null ? Math.round(d.mine_shown) : null, estimated: d.mine == null && d.mine_shown != null ? 1 : 0, action: b.action,
-      suggested: d.mine_shown != null ? (b.action === 'keep' ? Math.round(d.mine_shown) : r5(d.mine_shown * (1 + b.change_pct / 100))) : base != null ? r5(base * (1 + b.markup_pct / 100)) : null };
-  }))
 });
 
 dash.calc('bylisting', {
@@ -821,17 +815,19 @@ dash.draw('s-status', (box) => {
   box.append(el('i', 'dot'), txt);
 });
 // One card per month, made to be screenshot and sent on: it says whose house it is, when prices were checked and what they include.
+// The open windows are headings; every night has its own row, and only nights that need a new price are colored.
+const soldWith = (r) => 'with ' + d3.utcFormat('%a %-d')(P(r.sold_with));
 dash.draw('plan-cards', (box) => {
   setYou();
-  const d = dash.data('plan'), b = dash.data('blocks'), s = S(); box.replaceChildren();
-  if (d.status === 'error' || b.status === 'error') { box.appendChild(el('div', 'empty', 'The open nights could not be worked out from the data.')); return; }
-  if (d.status !== 'ok' || !d.data || b.status !== 'ok' || !b.data || !s) return;
+  const d = dash.data('plan'), s = S(); box.replaceChildren();
+  if (d.status === 'error') { box.appendChild(el('div', 'empty', 'The open nights could not be worked out from the data.')); return; }
+  if (d.status !== 'ok' || !d.data || !s) return;
   if (!d.data.length) { box.appendChild(el('div', 'empty', 'No open nights in the period checked. Nothing to price.')); return; }
-  const block = Object.fromEntries(b.data.map((r) => [r.first_night, r]));
-  const avg = (rows, k) => { const v = mean(rows.map((r) => r[k])); return v != null ? Math.round(v) : null; };
+  const fixes = (rows) => rows.filter((r) => r.action !== 'keep').length;
   for (const m of [...new Set(d.data.map((r) => r.night.slice(0, 7)))].sort()) {
-    const rows = d.data.filter((r) => r.night.slice(0, 7) === m), card = el('article', 'shot'), hd = el('div', 'sh-h'), t = el('table', 'sh-t');
-    hd.append(el('b', null, d3.utcFormat('%B %Y')(P(m + '-01'))), el('span', null, s.house + ' · ' + rows.length + (rows.length === 1 ? ' open night' : ' open nights') + ' · checked ' + fmtDay(P(s.scrape_date))));
+    const rows = d.data.filter((r) => r.night.slice(0, 7) === m), n = fixes(rows), card = el('article', 'shot'), hd = el('div', 'sh-h'), sub = el('span'), t = el('table', 'sh-t');
+    sub.append(s.house + ' · ' + rows.length + (rows.length === 1 ? ' open night' : ' open nights') + ' · ', el('strong', null, n ? n + ' to fix' : 'nothing to fix'), ' · checked ' + fmtDay(P(s.scrape_date)));
+    hd.append(el('b', null, d3.utcFormat('%B %Y')(P(m + '-01'))), sub);
     const th = el('thead'), cg = el('colgroup'), h1 = el('tr', 'sh-g'), h2 = el('tr'), g1 = el('th', null, 'Average price nearby'), g2 = el('th', 'mine', 'My house');
     g1.colSpan = 3; g2.colSpan = 2; h1.append(el('th'), g1, g2);
     h2.appendChild(el('th', null, 'Night')); for (const z of SIZES) { const c = el('th'); c.appendChild(zName(z)); h2.appendChild(c); }
@@ -839,33 +835,34 @@ dash.draw('plan-cards', (box) => {
     for (const c of ['c0', 'cz', 'cz', 'cz', 'cm', 'cs']) cg.appendChild(el('col', c)); t.append(cg, th);
     let thin = false, est = false;
     for (const first of [...new Set(rows.map((r) => r.first_night))]) {
-      const xs = rows.filter((r) => r.first_night === first), B = block[first] || {}, tb = el('tbody', 'a-' + B.action), sum = el('tr', 'sh-s'), n1 = xs[0].night, n2 = xs[xs.length - 1].night;
-      const c0 = el('td', null, fmtDay(P(n1)) + (n1 === n2 ? '' : '–' + +n2.slice(8)));
-      sum.appendChild(c0); for (const z of SIZES) sum.appendChild(el('td', null, money(avg(xs, 'avg_' + z))));
-      const sg = el('td', 'sg'); sg.append(el('span', null, money(avg(xs, 'suggested'))), el('small', null, B.action === 'keep' ? 'keep' : B.change_pct != null ? signed(Math.round(B.change_pct)) : 'set'));
-      sum.append(el('td', 'mine', money(avg(xs, 'my_price'))), sg); tb.appendChild(sum);
-      if (xs.length > 1) for (const r of xs) {
-        const tr = el('tr'); tr.appendChild(el('td', null, d3.utcFormat('%a %-d')(P(r.night))));
+      const xs = rows.filter((r) => r.first_night === first), k = fixes(xs), tb = el('tbody'), win = el('tr', 'sh-s'), n1 = xs[0].night, n2 = xs[xs.length - 1].night;
+      const c0 = el('td'), c1 = el('td', null, k ? k + ' to fix' : 'all fine');
+      c0.colSpan = 4; c1.colSpan = 2; c0.append(fmtDay(P(n1)) + (n1 === n2 ? '' : '–' + +n2.slice(8)), el('small', null, xs.length + (xs.length === 1 ? ' night open' : ' nights open')));
+      win.append(c0, c1); tb.appendChild(win);
+      for (const r of xs) {
+        const tr = el('tr', 'a-' + r.action + (r.action === 'keep' ? '' : ' fix')), sg = el('td', 'sg'); tr.appendChild(el('td', null, d3.utcFormat('%a %-d')(P(r.night))));
         for (const z of SIZES) { const few = r['priced_' + z] === 1; if (few) thin = true; tr.appendChild(el('td', few ? 'few' : null, money(r['avg_' + z]))); }
-        if (r.estimated) est = true;
-        tr.append(el('td', 'mine', (r.estimated ? '~' : '') + money(r.my_price)), el('td', 'sg', money(r.suggested))); tb.appendChild(tr);
+        if (r.sold_with) { est = true; sg.textContent = soldWith(r); } else if (r.action === 'keep') sg.textContent = 'keep';
+        else sg.append(money(r.suggested), el('small', null, r.change_pct != null ? signed(r.change_pct) : 'set'));
+        tr.append(el('td', 'mine', (r.sold_with ? '~' : '') + money(r.my_price)), sg); tb.appendChild(tr);
       }
       t.appendChild(tb);
     }
-    card.append(hd, t, el('div', 'sh-f', 'Per night as guests see it, with fees, before taxes.' + (est ? ' ~ No check-in that night: average of the nights around it.' : '') + (thin ? ' Gray: only one house has a known price.' : '')));
+    card.append(hd, t, el('div', 'sh-f', 'Per night as guests see it, with fees, before taxes. Keep: close enough to the averages.' + (est ? ' ~ No stay can start that night, so it goes with the night before.' : '') + (thin ? ' Gray: only one house has a known price.' : '')));
     box.appendChild(card);
   }
 });
 dash.draw('plan-why', (box) => {
-  const b = dash.data('blocks'); box.replaceChildren();
-  if (b.status !== 'ok' || !b.data) return;
-  for (const r of b.data) {
+  const d = dash.data('plan'); box.replaceChildren();
+  if (d.status !== 'ok' || !d.data) return;
+  const xs = d.data.filter((r) => r.action !== 'keep');
+  if (!xs.length) { box.appendChild(el('li', null, 'Every open night is close enough to the averages.')); return; }
+  for (const r of xs) {
     const li = el('li', 'a-' + r.action);
-    li.append(el('b', null, fmtDay(P(r.first_night)) + (r.nights > 1 ? ' – ' + fmtDay(P(r.last_night)) : '') + ': ' + ACT[r.action].toLowerCase() + (r.action !== 'keep' && r.change_pct != null ? ' ' + Math.abs(Math.round(r.change_pct)) + '%' : '') + '.'), document.createTextNode(' ' + r.reason));
+    li.append(el('b', null, fmtDow(P(r.night)) + ': ' + (r.my_price != null ? usd(r.my_price) + ' → ' : '') + usd(r.suggested) + '.'), document.createTextNode(' ' + r.reason));
     box.appendChild(li);
   }
 });
-
 dash.draw('month-tiles', (box) => {
   setYou();
   const d = dash.data('monthsum'); box.replaceChildren();
@@ -1014,7 +1011,7 @@ dash.draw('date-chart', (box) => {
       const w = el('div', 'nf'), one = (head, v, sub, cls) => { const c = el('div', cls || null); c.append(head, el('b', null, v), el('small', null, sub)); w.appendChild(c); };
       for (const z of SIZES) one(zName(z), money(r['avg_' + z]), r['houses_' + z] ? r['booked_' + z] + ' of ' + r['houses_' + z] + ' booked' : 'not tracked');
       one(el('span', 'zn', 'You'), r.mine_shown != null ? usd(r.mine_shown) + (r.mine == null ? '*' : '') : r.mine_booked != null ? usd(r.mine_booked) : '–', r.mine_shown != null ? (r.past ? 'not booked' : 'open') : r.me_stuck ? 'too short to book' : r.me_open ? 'open, no price' : r.mine_booked != null ? 'booked, likely' : 'booked', 'me');
-      const p = r.past ? null : plan[r.night]; if (p) one(el('span', 'zn', 'Suggested'), money(p.suggested), ACT[p.action].toLowerCase(), 'sg a-' + p.action);
+      const p = r.past ? null : plan[r.night]; if (p) one(el('span', 'zn', 'Suggested'), p.action === 'keep' ? 'Keep' : money(p.suggested), p.sold_with ? 'goes with ' + fmtDay(P(p.sold_with)) : p.action === 'keep' ? 'close enough' : p.change_pct != null ? signed(p.change_pct) : 'set', 'sg a-' + p.action);
       return w;
     };
     const detail = (r) => {
