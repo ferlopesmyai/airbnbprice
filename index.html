@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pricing Plan</title>
-<meta name="description" content="Daily Airbnb price check for my Windsor Island house against nearby peers, with a reduce, keep or increase call for each open gap.">
+<meta name="description" content="Daily Airbnb price check for my Windsor Island house against nearby 5-, 6- and 7-bedroom houses, with a suggested price for each open night.">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pricing">
@@ -83,22 +83,6 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
 .pp .a-reduce{--a:var(--color-warn)}.pp .a-increase{--a:var(--color-ok)}.pp .a-keep{--a:var(--you)}
 .pp .dot{background:var(--a)}
-.pp .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
-.pp .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-left:4px solid var(--a);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.pp .ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.pp .dates{font-size:1.15rem;font-weight:var(--cds-font-weight-medium);line-height:1.25}
-.pp .when{color:var(--color-fg-muted);font-size:.85rem;margin-top:2px}
-.pp .pill{flex:none;padding:5px 12px;border-radius:999px;font-size:.85rem;font-weight:var(--cds-font-weight-medium);color:var(--a);background:color-mix(in srgb,var(--a) 14%,transparent);border:1px solid color-mix(in srgb,var(--a) 40%,transparent);text-transform:uppercase;letter-spacing:.04em}
-.pp .prices{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-.pp .now{font-size:1rem;color:var(--color-fg-muted)}
-.pp .now s{text-decoration-thickness:1px}
-.pp .to{font-family:var(--font-anthropic-serif);font-size:1.7rem;line-height:1}
-.pp .chg{font-size:.85rem;font-weight:var(--cds-font-weight-medium);color:var(--a)}
-.pp .per{font-size:.8rem;color:var(--color-fg-muted)}
-.pp .peers{font-size:.875rem;font-variant-numeric:tabular-nums}
-.pp .why{font-size:.9rem;line-height:1.45;margin:0}
-.pp details.nights summary{cursor:pointer;font-size:.85rem;color:var(--color-fg-muted);padding:4px 0;min-height:32px;display:flex;align-items:center}
-.pp details.nights table{margin-top:6px}
 .pp .ubadge{display:inline-block;font-size:.7rem;font-weight:var(--cds-font-weight-medium);letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg-muted);border:1px solid var(--color-border-line);border-radius:999px;padding:1px 8px;white-space:nowrap}
 .pp tr.me.xr:hover td{background:color-mix(in srgb,var(--you) 18%,var(--color-panel))}
 .pp .ffilters{display:flex;flex-direction:column;gap:8px;margin-bottom:6px;min-width:0}
@@ -112,15 +96,6 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .fchip[aria-pressed="true"] .fc{color:inherit;opacity:.7}
 .pp .fchip.me[aria-pressed="true"]{background:var(--you);border-color:var(--you);color:#fff}
 .pp .feed:empty{min-height:120px}
-.pp .szs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;max-width:560px}
-.pp .szs:empty{min-height:76px}
-.pp .sz{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer;text-align:left;min-width:0;font-variant-numeric:tabular-nums}
-.pp .sz b{font-weight:var(--cds-font-weight-medium);font-size:.95rem}
-.pp .sz span{font-size:.78rem;color:var(--color-fg-muted)}
-.pp .sz[aria-pressed="true"]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-panel)}
-.pp .sz[aria-pressed="true"] span{color:inherit;opacity:.75}
-.pp .sz:disabled{opacity:.5;cursor:default}
-.pp .szn{margin:10px 0 0}
 .pp .rk{display:flex;flex-direction:column;gap:10px;min-width:0}
 .pp .rk:empty{min-height:160px}
 .pp .rk-tabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1px 0}
@@ -141,7 +116,6 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .rk-n{font-family:var(--font-anthropic-serif);font-size:1.15rem;color:var(--color-fg-muted);text-align:center;font-variant-numeric:tabular-nums}
 .pp .rk-row.me .rk-n{color:var(--you)}
 .pp .rk-th{width:52px;height:38px;border-radius:6px;object-fit:cover;background:var(--color-border-line);display:block}
-.pp .rk-pt{background:repeating-linear-gradient(135deg,var(--color-border-line) 0 4px,transparent 4px 8px)}
 .pp .rk-b{min-width:0;display:flex;flex-direction:column;gap:6px}
 .pp .rk-name{font-size:.88rem;font-weight:var(--cds-font-weight-medium);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pp .rk-row.me .rk-name{color:var(--you)}
@@ -173,6 +147,10 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .fi-th{width:52px;height:38px;border-radius:6px;object-fit:cover;flex:none;background:var(--color-border-line);margin-top:2px}
 @media (min-width:600px){.pp .fi-th{width:72px;height:50px}}
 .pp .fi-b{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.pp .fi-w{display:flex;align-items:center;gap:8px;min-width:0}
+.pp .fi-w .fi-a{min-width:0;display:flex}
+.pp .rk-name{display:flex;align-items:center;gap:8px}
+.pp .rk-nt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .pp .fi-t{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .pp .fi-n{font-size:.8rem;color:var(--color-fg-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .pp .fi.me .fi-n{color:var(--you);font-weight:var(--cds-font-weight-medium)}
@@ -187,19 +165,11 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .xfoot button{font:inherit;font-size:.82rem;padding:6px 12px;min-height:34px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
 .pp .xnone{font-size:.85rem;color:var(--color-fg-muted)}
 .pp .empty{padding:18px;border:1px dashed var(--color-border-line);border-radius:12px;color:var(--color-fg-muted);font-size:.9rem}
-.pp .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (min-width:720px){.pp .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.pp .tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.pp .tl{font-size:.8rem;color:var(--color-fg-muted)}
-.pp .big{font-family:var(--font-anthropic-serif);font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
-.pp .cmp{font-size:.8rem;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
 .pp .chart{position:relative;min-height:260px;width:100%;touch-action:pan-y}
 .pp .chart.short{min-height:180px}
 .pp .chart svg{display:block;overflow:visible}
 .pp .chart svg text{fill:var(--cds-text-secondary);font-size:11px}
-.pp .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:6px 9px;font-size:.8rem;color:var(--color-fg);white-space:nowrap;z-index:2;line-height:1.45}
 .pp .nt{display:flex;flex-direction:column;gap:3px;min-width:210px;max-width:330px}
-.pp .nt-h{font-weight:var(--cds-font-weight-medium);margin-bottom:2px}
 .pp .nt-r{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 .pp .nt-th{width:28px;height:20px;border-radius:4px;object-fit:cover;background:var(--color-border-line);display:block}
 .pp .nt-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
@@ -226,15 +196,13 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp a.nt-r:hover,.pp a.nt-r:active,.pp .bk-chip:active{background:color-mix(in srgb,var(--color-fg) 7%,transparent)}
 .pp .npanel .nhint{font-size:.75rem;margin-top:8px}
 .pp .bk-p{display:flex;flex-direction:column;gap:6px}
-.pp .bk-s{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--color-fg-muted);margin-top:2px}
 .pp .bk-chips{display:flex;flex-wrap:wrap;gap:6px}
 .pp .bk-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;min-height:34px;box-sizing:border-box;border:1px solid var(--color-border-line);border-radius:999px;color:var(--color-fg);text-decoration:none;font-size:.8rem;max-width:100%}
 .pp .bk-chip .nt-th{width:26px;height:26px;border-radius:50%}
 .pp .bk-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pp a.rk-a{color:inherit;text-decoration:none;display:block}
+.pp a.rk-a{color:inherit;text-decoration:none}
 .pp a.rk-tl,.pp a.fi-tl,.pp a.hp-a{display:block;line-height:0;flex:none}
 .pp a.fi-a{color:inherit;text-decoration:none;min-width:0;display:flex}
-.pp .glink{display:inline-flex;align-items:center;min-height:36px;font-size:.85rem;color:var(--you);text-decoration:none}
 @media (pointer:coarse){.pp .fchip{min-height:38px}.pp .xfoot button{min-height:40px}}
 .pp .mtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
 .pp .mtiles:empty{min-height:140px}
@@ -243,13 +211,6 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .mt-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
 .pp .mt-m{font-family:var(--font-anthropic-serif);font-size:1.4rem;line-height:1.1}
 .pp .mt-n{font-size:.8rem;color:var(--color-fg-muted);text-align:right}
-.pp .mt-r{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:baseline;gap:8px;font-size:.875rem;font-variant-numeric:tabular-nums;padding-top:7px;border-top:1px solid var(--color-border-line)}
-.pp .mt-l{color:var(--color-fg-muted);font-size:.8rem;line-height:1.3}
-.pp .mt-l small{display:block;font-size:.7rem;opacity:.85}
-.pp .mt-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp .mt-v b{color:var(--you);font-weight:var(--cds-font-weight-medium);font-size:1.05rem}
-.pp .mt-p{color:var(--color-fg-muted)}
-.pp .mt-r .tag{font-size:.8rem;font-weight:var(--cds-font-weight-medium);color:var(--a,var(--color-fg-muted));text-align:right;white-space:nowrap}
 .pp .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--color-fg-muted);margin-bottom:6px}
 .pp .sw-me{background:var(--you)}
 .pp .sw-gap{opacity:.4}
@@ -271,7 +232,69 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp details.notes{font-size:.85rem;color:var(--color-fg-muted);line-height:1.5}
 .pp details.notes summary{cursor:pointer;color:var(--color-fg);min-height:36px;display:flex;align-items:center}
 .pp details.notes li{margin-bottom:6px}
+.pp{--z6:color-mix(in oklab,#b2539a 88%,var(--color-fg));--z5:color-mix(in oklab,#b2539a 68%,var(--color-panel));--z7:color-mix(in oklab,#b2539a 45%,var(--color-fg))}
+.pp .zd{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.pp .z5{background:var(--z5)}.pp .z6{background:var(--z6)}.pp .z7{background:var(--z7)}
+.pp .zn{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pp .zb{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;color:var(--color-fg-muted);white-space:nowrap;flex:none}
+.pp .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:14px;align-items:start}
+.pp .shots:empty{min-height:320px}
+.pp .shot{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;padding:12px 12px 10px;min-width:0;box-sizing:border-box;max-width:560px;width:100%}
+.pp .sh-h{display:flex;flex-direction:column;gap:1px;margin-bottom:6px}
+.pp .sh-h b{font-family:var(--font-anthropic-serif);font-weight:400;font-size:1.35rem;line-height:1.15}
+.pp .sh-h span{font-size:.78rem;color:var(--color-fg-muted)}
+.pp .sh-t{font-size:.84rem;table-layout:fixed}
+.pp .sh-t th,.pp .sh-t td{padding:4px 5px 4px 2px;border-bottom:1px solid color-mix(in srgb,var(--color-border-line) 60%,transparent);white-space:nowrap}
+.pp .sh-t th:first-child,.pp .sh-t td:first-child{padding-left:5px}
+.pp .sh-t .cz{width:13.5%}
+.pp .sh-t .c0{width:21%}
+.pp .sh-t .cm{width:15.5%}
+.pp .sh-t .cs{width:23%}
+.pp .sh-t .zn{gap:3px}.pp .sh-t .zd{width:8px;height:8px}
+@media (max-width:480px){.pp .shot{padding:12px 9px 10px}.pp .sh-t{font-size:.8rem}.pp .sh-t th{font-size:.7rem}.pp .sh-t .sg small{margin-left:2px}}
+@media (max-width:374px){.pp .shot{padding:10px 5px 8px}.pp .sh-t{font-size:.66rem}.pp .sh-t th{font-size:.57rem}.pp .sh-t th,.pp .sh-t td{padding-right:3px}.pp .sh-t .zd{width:6px;height:6px}.pp .sh-t .sg small{font-size:.56rem}.pp .mtiles .mt-t{font-size:.78rem}.pp .mtiles .mt-t th{font-size:.68rem}}
+.pp .sh-t th{font-size:.74rem;padding-bottom:5px}
+.pp .sh-t .sh-g th{font-size:.7rem;border-bottom:none;padding-bottom:0;font-weight:400;text-align:center}
+.pp .sh-t th.mine{color:var(--you)}
+.pp .sh-t td.mine{color:var(--you);font-weight:var(--cds-font-weight-medium)}
+.pp .sh-t td.few{color:var(--color-fg-muted);opacity:.75}
+.pp .sh-t .sg{font-weight:var(--cds-font-weight-medium);color:var(--a);background:color-mix(in srgb,var(--a) 11%,transparent)}
+.pp .sh-t .a-keep .sg{color:var(--color-fg);background:none;font-weight:400}
+.pp .sh-t .sh-s td{background:color-mix(in srgb,var(--color-fg) 6%,var(--color-panel));font-weight:var(--cds-font-weight-medium);border-bottom-color:var(--color-border-line)}
+.pp .sh-t .sh-s .sg{background:color-mix(in srgb,var(--a) 20%,var(--color-panel))}
+.pp .sh-t .a-keep.a-keep .sh-s .sg{background:color-mix(in srgb,var(--color-fg) 6%,var(--color-panel));font-weight:var(--cds-font-weight-medium)}
+.pp .sh-t .sg small{font-size:.7rem;margin-left:4px}
+.pp .sh-t .a-set{--a:var(--you)}
+.pp .sh-f{font-size:.7rem;line-height:1.4;color:var(--color-fg-muted);margin-top:7px}
+.pp .sh-why ul{margin:4px 0 0;padding-left:18px}
+.pp .sh-why{margin-top:10px}
+.pp .mtiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.pp .mt-t th,.pp .mt-t td{padding:6px 3px;vertical-align:top;white-space:nowrap}
+.pp .mt-t th{font-size:.76rem}
+.pp .mt-t td:first-child{color:var(--color-fg-muted);font-size:.78rem;white-space:normal;line-height:1.25;padding-top:7px}
+.pp .mt-t .me{color:var(--you)}
+.pp .mt-t td.me{font-weight:var(--cds-font-weight-medium)}
+.pp .mt-t small{display:block;font-size:.7rem;font-weight:400;color:var(--color-fg-muted);line-height:1.25}
+.pp .mt-t small[class]{color:var(--a);font-weight:var(--cds-font-weight-medium)}
+.pp .mt-t tr:last-child td{border-bottom:none}
+.pp .mt-f{font-size:.72rem;color:var(--color-fg-muted)}
+.pp .nf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pp .nf>div{flex:1 1 max(88px,17%);box-sizing:border-box;display:flex;flex-direction:column;gap:1px;padding:7px 9px;border-radius:8px;background:color-mix(in srgb,var(--color-fg) 4%,var(--color-panel));min-width:0;font-variant-numeric:tabular-nums}
+.pp .nf .zn,.pp .nf small{font-size:.74rem;color:var(--color-fg-muted)}
+.pp .nf b{font-size:1.05rem;font-weight:var(--cds-font-weight-medium)}
+.pp .nf .me b{color:var(--you)}
+.pp .nf .sg{background:color-mix(in srgb,var(--a) 13%,var(--color-panel))}
+.pp .npanel .nt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px;max-width:none}
+.pp .npanel .nt>*{min-width:0}
+.pp .nt-g{min-width:0;display:flex;flex-direction:column;gap:1px}
+.pp .nt-s{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.76rem}
+.pp .nt-s .zn{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.pp .npanel .bk-p{max-width:none;gap:10px}
+.pp .bk-g{display:flex;flex-direction:column;gap:6px}
+.pp .bk-chip.on{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-panel)}
+.pp .bk-chip.on::after{color:inherit;opacity:.7}
 </style>
+
 <div class="pp">
   <header id="top">
     <div class="hero"><span class="hphoto" data-draw="s-photo" data-source="bylisting"></span><h1>Your pricing plan</h1></div>
@@ -281,75 +304,70 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
     <div class="status" data-draw="s-status" data-source="status"></div>
   </header>
 
-  <section id="gaps">
-    <h2>What to do with each open gap</h2>
-    <p class="sub">Each card is a run of nights your house is still open. Prices are what guests see per night, fees included, before taxes. Peers here are always the 6-bedroom houses, the same size as yours.</p>
-    <div class="cards" data-draw="gap-cards" data-source="gaps"></div>
-  </section>
-
-  <section id="size">
-    <h2>Compare with</h2>
-    <div class="szs" role="group" aria-label="House size to compare with" data-draw="size-switch" data-source="sizes"></div>
-    <p class="sub szn" data-draw="size-note" data-source="sizes"></p>
+  <section id="plan">
+    <h2>Open nights and suggested price</h2>
+    <p class="sub">One table per month, ready to screenshot and send. The gray rows sum up each open stretch; the nights are underneath.</p>
+    <div class="shots" data-draw="plan-cards" data-source="plan"></div>
+    <details class="notes sh-why" id="why">
+      <summary>Why these prices</summary>
+      <ul data-draw="plan-why" data-source="blocks"></ul>
+    </details>
   </section>
 
   <section id="kpis">
     <h2>Month by month</h2>
-    <p class="sub">You against the typical peer, up to 3 months back and as far ahead as the scan reaches. <b class="you-k">Blue</b> is you. Price (all): the same nights, open or booked, booked ones at their likely price. Price (booked): only nights that got booked, with how many nights each side has; the gap shows once both have 5. Peers' open nights are the average per house.</p>
+    <p class="sub">You next to the average 5-, 6- and 7-bedroom house. Price (all) uses the same nights for everyone, booked ones at their likely price; the small percentage is how far <b class="you-k">your</b> price is above or below that size. Price (booked) covers only nights that got booked. Open nights are per house.</p>
     <div class="mtiles" data-draw="month-tiles" data-source="monthsum"></div>
   </section>
 
   <section id="by-date">
     <h2>Night by night</h2>
-    <p class="sub">Your price against the typical peer for each night. Left of the dashed line is history. Shaded columns are nights you are still open, colored by the call on their card. A booked peer counts at its last price seen, roughly what it sold for. Pick a month to zoom in, then tap or slide sideways on the chart (or step with ‹ ›) to see every house that night. Tap a house to open it on Airbnb.</p>
-    <div class="legend"><span><i class="sw sw-me"></i>Your price</span><span><i class="sw" style="background:var(--cds-chart-muted)"></i>Peer median</span><span><i class="sw" style="background:var(--cds-chart-muted);opacity:.35"></i>Peer range</span></div>
+    <p class="sub">Your price against the average of each size. Left of the dashed line is history. Shaded columns are nights you are still open, colored by the suggestion in the table above. Pick a month to zoom in, then tap or slide sideways on the chart to see every house that night.</p>
+    <div class="legend"><span><i class="sw sw-me"></i>Your price</span><span><i class="sw z5"></i>5 BR</span><span><i class="sw z6"></i>6 BR</span><span><i class="sw z7"></i>7 BR</span></div>
     <div class="legend"><span class="lg-sep">Your open nights:</span><span><i class="sw sw-gap" style="background:var(--color-warn)"></i>Reduce</span><span><i class="sw sw-gap" style="background:var(--you)"></i>Keep</span><span><i class="sw sw-gap" style="background:var(--color-ok)"></i>Increase</span><span><i class="sw sw-gap" style="background:var(--cds-chart-muted)"></i>Past, not booked</span></div>
     <div class="chart" data-draw="date-chart" data-source="chartdays"></div>
   </section>
 
   <section id="booked">
-    <h2>How booked the houses are</h2>
-    <p class="sub">How many of the peers are booked each night. Left of the dashed line is history. Shaded columns are nights you are still open, in the same colors as above. Pick a night to see which houses are booked and which are still open.</p>
-    <div class="legend"><span><i class="sw" style="background:var(--cds-chart-muted)"></i>Peers booked</span></div>
+    <h2>How booked each size is</h2>
+    <p class="sub">A full bar means every house of that size is booked that night. Shaded columns are nights you are still open, in the same colors as above. Pick a night to see which houses are booked.</p>
     <div class="legend"><span class="lg-sep">Your open nights:</span><span><i class="sw sw-gap" style="background:var(--color-warn)"></i>Reduce</span><span><i class="sw sw-gap" style="background:var(--you)"></i>Keep</span><span><i class="sw sw-gap" style="background:var(--color-ok)"></i>Increase</span><span><i class="sw sw-gap" style="background:var(--cds-chart-muted)"></i>Past, not booked</span></div>
     <div class="chart short" data-draw="booked-chart" data-source="chartdays"></div>
   </section>
 
   <section id="rank">
     <h2>House ranking</h2>
-    <p class="sub">Every house in this group by its average booked price (the likely price its booked nights sold for) and its share of nights booked, from last month to as far ahead as the data goes. Pick a month and what to rank by. <b class="you-k">Blue</b> is you.</p>
+    <p class="sub">All sizes together, or one size at a time: the share of nights booked and the average price those nights likely sold for. <b class="you-k">Blue</b> is you.</p>
     <div class="rk" data-draw="rank-houses" data-source="rankmonth"></div>
   </section>
 
   <section id="news">
     <h2>What's been happening</h2>
-    <p class="sub">Every change the checks pick up, newest first: new bookings at their likely price, reopened nights and price moves of 3% or more. Your house is in <b class="you-k">blue</b>. Under each peer change is your price for the same nights. Filter by kind of change or by house; the size picked above applies here too.</p>
+    <p class="sub">Every change the checks pick up, newest first: new bookings at their likely price, reopened nights and price moves of 3% or more. Under each change is your price for the same nights. Filter by size, kind of change or house.</p>
     <div class="feed" data-draw="news-feed" data-source="updates"></div>
   </section>
-
 
   <details class="notes" id="notes">
     <summary>How this works</summary>
     <ul>
-      <li>Every day the price of each house is checked for every check-in date in the next 3 months (as far as the Apify scan reaches), for 2 adults, and kept. Price per night is the Airbnb total with all fees, before taxes, divided by the nights quoted (usually the minimum stay). A night no stay can start on, because of a minimum stay or a booking right after it, has no price of its own, so it is shown at the average of the priced nights just before it in the same open stretch.</li>
-      <li>"What's been happening" comes from comparing each daily check with the one before, and keeps everything since tracking began. A night that turns unavailable may also have been closed by the host; Airbnb doesn't show the difference.</li>
-      <li>An open night too short for any stay, such as one night between two bookings when the minimum stay is 2 nights, can't actually be booked. It gets no card, isn't shaded as open, and doesn't count as booked.</li>
-      <li>When a night that was open gets booked, the last price seen for it is kept and used as its likely booking price. These fill in as the daily checks pile up.</li>
-      <li>Calls: <b>Reduce</b> when you are more than 10% above peers while they still have room, or above them with a week or less to go. <b>Increase</b> when peers are mostly booked and you are at or below their price. Otherwise <b>Keep</b>. Suggested prices are rounded to $5.</li>
-      <li>The calls and the headline compare you only with the 6-bedroom houses. The 5- and 7-bedroom houses are separate groups, tracked since Dec 22, and never change a call.</li>
-      <li>Peers leave out "1221AB (2nd listing)", the same house as "1221 Ab", and "Themed villa (Julie)", whose calendar is closed.</li>
+      <li>Every day the price of each house is checked for every check-in date in the next 3 months, for 2 adults, and kept. Price per night is the Airbnb total with all fees, before taxes, divided by the nights quoted (usually the minimum stay). A night no stay can start on has no price of its own, so it is shown at the average of the priced nights just before it in the same open stretch.</li>
+      <li>You are compared with 17 houses at the same resort: five with 5 bedrooms, seven with 6 (your size) and five with 7. Averages count open houses at today's price and booked houses at the last price seen before the booking. A house booked before tracking began has no price and is left out of the average, so some nights rest on two or three houses.</li>
+      <li>The 6-bedroom houses have been tracked since Nov 23, the 5- and 7-bedroom houses since Dec 22.</li>
+      <li><b>Suggested price:</b> the starting point is the 6-bedroom average for each open stretch. Add 5% when 40% or more of all the houses are booked, or 10% from 70%. In the last 7 days there is no 5% markup. The result stays between the 5-bedroom and 7-bedroom averages. Your nightly prices then all move by the same percentage, rounded to $5, so weekends stay above weekdays.</li>
+      <li>Small differences are left alone: 3% for stays up to 14 days away, 5% up to 45 days, 10% after that, since guests here book late. One step is at most 20% down or 15% up.</li>
+      <li>The suggestion doesn't know about reviews, photos or special events. It is a starting point for the conversation with your manager.</li>
+      <li>A night that turns unavailable may also have been closed by the host; Airbnb doesn't show the difference. An open night too short for any stay, such as one night between two bookings when the minimum stay is 2 nights, isn't listed as open and doesn't count as booked.</li>
+      <li>Left out: "1221AB (2nd listing)", the same house as "1221 Ab", and "Themed villa (Julie)", whose calendar was closed.</li>
     </ul>
   </details>
 </div>
 <script>
 const num = (v) => (v === null || v === undefined || v === '' ? null : +v);
-const med = (a) => { const s = a.filter((x) => x !== null && !isNaN(x)).sort((x, y) => x - y); if (!s.length) return null; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const mean = (a) => { const s = a.filter((x) => x !== null && !isNaN(x)); return s.length ? s.reduce((p, c) => p + c, 0) / s.length : null; };
-// Houses are compared by size. Your house has 6 bedrooms, so the calls always use the 6-bedroom peers ('6', the default);
-// the 5- and 7-bedroom groups are comparisons of their own. 'all' = every counted house.
+// Every counted house belongs to a size. Your house has 6 bedrooms, so it should sit between the 5- and 7-bedroom houses.
 const SIZES = ['5', '6', '7'];
 const sizeOf = (l) => String(l.bedrooms || '6');
-const roleOf = (listings, size = '6') => Object.fromEntries(listings.map((l) => [l.id, l.mine === '1' ? 'me' : l.peer_counted === '1' && (size === 'all' || sizeOf(l) === size) ? 'peer' : 'skip']));
+const roleOf = (listings) => Object.fromEntries(listings.map((l) => [l.id, l.mine === '1' ? 'me' : l.peer_counted === '1' ? 'peer' : 'skip']));
 const addDays = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
 const r5 = (v) => Math.round(v / 5) * 5;
@@ -424,92 +442,85 @@ dash.calc('nights', {
   }
 });
 
-// Peer value for a night: today's price if open, else the last price seen before it was booked.
+// Price of a night: today's price if open, else the last price seen before it was booked.
 const peerVal = (r) => (!r ? null : r.open ? r.price : r.booked_since ? r.last_price : null);
 const peerShown = (r) => (!r ? null : r.open ? r.price_shown : r.booked_since ? r.last_price : null);
 
+// You and every counted house by night, with the average price of each size (open houses at today's price, booked ones at the
+// last price seen before the booking) and how many of that size are booked.
+function byNightRows(nights, listings) {
+  const role = roleOf(listings), size = Object.fromEntries(listings.map((l) => [l.id, sizeOf(l)])), by = {};
+  for (const r of nights) {
+    if (role[r.listing_id] == null || role[r.listing_id] === 'skip') continue;
+    const c = (by[r.night] = by[r.night] || { me: null, past: 0, checked: '', g: Object.fromEntries(SIZES.map((z) => [z, { v: [], booked: 0, n: 0 }])) });
+    if (r.past) c.past = 1; if (r.scrape_date > c.checked) c.checked = r.scrape_date;
+    if (role[r.listing_id] === 'me') { c.me = r; continue; }
+    const g = c.g[size[r.listing_id]]; if (!g) continue;
+    g.n++; if (!r.open) g.booked++;
+    const v = peerShown(r); if (v != null) g.v.push(v);
+  }
+  return Object.keys(by).sort().map((n) => {
+    const c = by[n], m = c.me || {}, o = { night: n, past: c.past, checked: c.checked || null, mine: m.open ? m.price : null, mine_shown: m.open ? m.price_shown : null,
+      mine_booked: c.me && !m.open && m.booked_since ? m.last_price : null, me_open: m.open && !m.stuck ? 1 : 0, me_stuck: m.stuck ? 1 : 0 };
+    for (const z of SIZES) { const g = c.g[z]; o['avg_' + z] = g.v.length ? Math.round(mean(g.v) * 100) / 100 : null; o['priced_' + z] = g.v.length; o['booked_' + z] = g.booked; o['houses_' + z] = g.n; }
+    return o;
+  });
+}
+
 dash.calc('bydate', {
-  title: 'You vs. peers by night',
-  description: 'For each night: your price (or, once booked, the last price seen before the booking), the peer median, lowest and highest (open peers at today\'s price, booked peers at their last price), and how many peers are booked.',
+  title: 'You vs. 5, 6 and 7 bedrooms by night',
+  description: 'For each night: your price (or, once booked, the last price seen before the booking), and for the 5-, 6- and 7-bedroom houses the average price (open houses at today\'s price, booked houses at their last price), how many have a known price and how many are booked.',
   inputs: ['nights', 'listings'],
   fn: (nights, listings) => byNightRows(nights, listings)
 });
 
-function byNightRows(nights, listings, size = '6') {
-    const role = roleOf(listings, size), by = {};
-    for (const r of nights) {
-      if (role[r.listing_id] == null || role[r.listing_id] === 'skip') continue;
-      const c = (by[r.night] = by[r.night] || { mine: null, mine_shown: null, mine_booked: null, me_open: 0, me_stuck: 0, vals: [], shown: [], booked: 0, peers: 0, past: 0, checked: '' });
-      if (r.past) c.past = 1; if (r.scrape_date > c.checked) c.checked = r.scrape_date;
-      if (role[r.listing_id] === 'me') { c.mine = r.price; c.mine_shown = r.price_shown; c.me_open = r.open && !r.stuck ? 1 : 0; c.me_stuck = r.stuck ? 1 : 0; c.mine_booked = !r.open && r.booked_since ? r.last_price : null; continue; }
-      c.peers++; if (!r.open) c.booked++;
-      const v = peerVal(r); if (v != null) c.vals.push(v);
-      const w = peerShown(r); if (w != null) c.shown.push(w);
-    }
-    return Object.keys(by).sort().map((n) => { const c = by[n]; return {
-      night: n, mine: c.mine, mine_shown: c.mine_shown, mine_booked: c.mine_booked, me_open: c.me_open, me_stuck: c.me_stuck, peer_median: med(c.vals), peer_median_shown: med(c.shown),
-      shown_min: c.shown.length ? Math.min(...c.shown) : null, shown_max: c.shown.length ? Math.max(...c.shown) : null,
-      peer_min: c.vals.length ? Math.min(...c.vals) : null, peer_max: c.vals.length ? Math.max(...c.vals) : null,
-      peers_priced: c.vals.length, peers_booked: c.booked, peers: c.peers, past: c.past, checked: c.checked || null }; });
-}
-
-dash.calc('gaps', {
-  title: 'Your open gaps and what to do',
-  description: 'Each run of open nights in your calendar, with your price, the peer price and booking level for those nights, and a reduce, keep or increase call with a suggested price.',
-  inputs: ['bydate', 'nights'],
-  fn: (bydate, nights) => {
-    const scrape = nights.length ? nights[0].scrape_date : null;
+dash.calc('blocks', {
+  title: 'Suggested price for each open stretch',
+  description: 'Each run of open nights in your calendar (long runs are split into parts of up to 10 nights), with your average price, the average of each size, how booked all the houses are, and the suggested change. Target: the 6-bedroom average, plus 5% when 40% or more of all the houses are booked or 10% from 70%, never under the 5-bedroom or over the 7-bedroom average. No markup in the last 7 days unless 70% are booked. Small differences are left alone: 3% up to 14 days ahead, 5% up to 45 days, 10% beyond. A change is at most 20% down or 15% up.',
+  inputs: ['bydate'],
+  fn: (bydate) => {
     const runs = []; let cur = null;
-    for (const d of bydate) {
-      if (d.me_open) { if (!cur) { cur = []; runs.push(cur); } cur.push(d); } else cur = null;
-    }
-    return runs.map((run) => {
-      const first = run[0].night, lastN = run[run.length - 1].night, n = run.length;
-      const lead = daysBetween(scrape, first);
-      const my = mean(run.map((d) => d.mine)) ?? mean(run.map((d) => d.mine_shown));
-      const both = run.filter((d) => d.mine != null && d.peer_median != null);
-      const peer = both.length ? mean(both.map((d) => d.peer_median)) : mean(run.map((d) => d.peer_median ?? d.peer_median_shown));
-      const peerSlots = run.reduce((s, d) => s + d.peers, 0);
-      const booked = peerSlots ? run.reduce((s, d) => s + d.peers_booked, 0) / peerSlots : null;
-      const myCmp = both.length ? mean(both.map((d) => d.mine)) : my;
-      const prem = myCmp != null && peer ? myCmp / peer - 1 : null;
-      const pct = (x) => Math.round(Math.abs(x) * 100) + '%';
-      const bookedTxt = booked == null ? '' : Math.round(booked * 100) + '% of peer nights are booked';
-      const soon = lead <= 7 ? (lead <= 1 ? 'It starts ' + (lead <= 0 ? 'today' : 'tomorrow') + '.' : 'It starts in ' + lead + ' days.') : '';
-      let action = 'keep', target = my, why;
-      if (n === 1) {
-        action = 'reduce'; target = my != null ? r5(my * 0.85) : null;
-        why = 'A single open night rarely books on its own. Ask the manager to allow a 1-night stay here, or offer it about 15% off.';
-      } else if (my == null) {
-        action = 'reduce'; target = peer != null ? r5(peer) : null;
-        why = 'Airbnb shows no price for a stay in this gap, most likely because the minimum stay is longer than ' + n + ' nights. Shortening the minimum stay would let it book.';
-      } else if (prem == null) {
-        why = 'No peer prices to compare with on these nights yet. Keep for now.';
-      } else if (prem > 0.10 && (booked < 0.6 || lead <= 7)) {
-        action = 'reduce'; target = r5(peer * (lead <= 7 ? 1.0 : 1.03));
-        why = 'You are ' + pct(prem) + ' above the typical peer, and ' + (booked < 0.6 ? 'most peers still have these nights open.' : 'time is short.') + (soon ? ' ' + soon : '');
-      } else if (prem > 0.03 && lead <= 7 && booked < 0.8) {
-        action = 'reduce'; target = r5(peer);
-        why = soon + ' You are ' + pct(prem) + ' above the typical peer, and ' + bookedTxt + '. Matching them improves the odds of a last-minute booking.';
-      } else if (prem < -0.05 && booked >= 0.6) {
-        action = 'increase'; target = r5(Math.min(peer, my * 1.15));
-        why = 'You are ' + pct(prem) + ' below the typical peer while ' + bookedTxt + '. There is room to charge more.';
-      } else if (booked >= 0.8 && prem <= 0.05 && lead > 3) {
-        action = 'increase'; target = r5(my * 1.07);
-        why = 'Demand is strong: ' + bookedTxt + ', and you are ' + (Math.abs(prem) < 0.01 ? 'level with' : pct(prem) + (prem > 0 ? ' above' : ' below')) + ' the typical peer.';
-      } else {
-        why = prem > 0.05
-          ? 'You are ' + pct(prem) + ' above the typical peer, but ' + bookedTxt + ' and there is time left, so demand can carry your price for now. Watch it as the date gets closer.'
-          : 'You are ' + (Math.abs(prem) < 0.01 ? 'level with' : pct(prem) + (prem > 0 ? ' above' : ' below')) + ' the typical peer and ' + bookedTxt + '. Your price fits.';
+    for (const d of bydate) { if (d.me_open) { if (!cur) { cur = []; runs.push(cur); } cur.push(d); } else cur = null; }
+    const parts = runs.flatMap((run) => { const k = Math.ceil(run.length / 10); return Array.from({ length: k }, (_, i) => run.slice(Math.round((i * run.length) / k), Math.round(((i + 1) * run.length) / k))); });
+    return parts.map((b) => {
+      const first = b[0].night, last = b[b.length - 1].night, lead = daysBetween(b[0].checked, first), sum = (k) => b.reduce((s, d) => s + SIZES.reduce((t, z) => t + d[k + z], 0), 0);
+      const my = mean(b.map((d) => d.mine_shown)), a = Object.fromEntries(SIZES.map((z) => [z, mean(b.map((d) => d['avg_' + z]))]));
+      const houses = Math.max(...b.map((d) => SIZES.reduce((t, z) => t + d['houses_' + z], 0))), booked = sum('houses_') ? sum('booked_') / sum('houses_') : null;
+      const base = a['6'] ?? mean([a['5'], a['7']]), pct = (x) => Math.round(Math.abs(x) * 100) + '%';
+      const markup = booked >= 0.7 ? 0.1 : booked >= 0.4 && lead > 7 ? 0.05 : 0;
+      let target = base != null ? base * (1 + markup) : null, bound = '';
+      if (target != null && a['5'] != null && a['7'] != null && a['5'] < a['7']) {
+        if (target > a['7']) { target = a['7']; bound = ', held at the 7-bedroom average'; } else if (target < a['5']) { target = a['5']; bound = ', held at the 5-bedroom average'; }
       }
-      if (action === 'keep' && my != null) target = my;
-      return { first_night: first, last_night: lastN, checkout: addDays(lastN, 1), nights: n, days_ahead: lead,
-        my_per_night: my != null ? Math.round(my) : null, peer_per_night: peer != null ? Math.round(peer) : null,
-        premium_pct: prem != null ? Math.round(prem * 100) : null, peers_booked_pct: booked != null ? Math.round(booked * 100) : null,
-        action, suggested_per_night: target != null ? Math.round(target) : null,
-        change_pct: target != null && my ? Math.round((target / my - 1) * 100) : null, reason: why.trim() };
+      const slack = lead <= 14 ? 0.03 : lead <= 45 ? 0.05 : 0.1, gap = target != null && my ? target / my - 1 : null;
+      const vs = my != null && a['6'] ? my / a['6'] - 1 : null;
+      let action = 'keep', change = 0, why;
+      if (base == null) why = 'No prices to compare with on these nights yet.';
+      else if (my == null) { action = 'set'; change = null; why = 'Airbnb shows no price for these nights. The suggestion is the 6-bedroom average' + (markup ? ' plus ' + pct(markup) : '') + bound + '.'; }
+      else {
+        if (Math.abs(gap) > slack) { action = gap < 0 ? 'reduce' : 'increase'; change = Math.max(-0.2, Math.min(0.15, gap)); }
+        why = (vs == null ? '' : 'You are ' + (Math.abs(vs) < 0.005 ? 'level with' : pct(vs) + (vs > 0 ? ' above' : ' below')) + ' the 6-bedroom average, and ' + pct(booked) + ' of the ' + houses + ' houses are booked. ')
+          + 'Target: the 6-bedroom average' + (markup ? ' plus ' + pct(markup) + ' for demand' : '') + bound + ' ($' + Math.round(target) + '). '
+          + (action !== 'keep' ? (change !== gap ? 'Moved ' + pct(change) + ' for now, the most in one step.' : '') : Math.abs(gap) > 0.05 ? 'You are ' + pct(my / target - 1) + (gap < 0 ? ' over' : ' under') + ' it, but it is ' + lead + ' days away, so there is time.' : 'Your price is close enough.');
+      }
+      const o = { first_night: first, last_night: last, nights: b.length, days_ahead: lead, my_per_night: my != null ? Math.round(my) : null };
+      for (const z of SIZES) o['avg_' + z] = a[z] != null ? Math.round(a[z]) : null;
+      return { ...o, booked_pct: booked != null ? Math.round(booked * 100) : null, markup_pct: Math.round(markup * 100), target_per_night: target != null ? Math.round(target) : null,
+        action, change_pct: change != null ? Math.round(change * 1000) / 10 : null, reason: why.trim() };
     });
   }
+});
+
+dash.calc('plan', {
+  title: 'Your open nights and the suggested price',
+  description: 'One row per open night in your calendar: the average price of the 5-, 6- and 7-bedroom houses, your price, and the suggested price (your price moved by its stretch\'s suggested change, rounded to $5). estimated = 1 when no stay can start that night, so your price is the average of the nights around it.',
+  inputs: ['bydate', 'blocks'],
+  fn: (bydate, blocks) => blocks.flatMap((b) => bydate.filter((d) => d.me_open && d.night >= b.first_night && d.night <= b.last_night).map((d) => {
+    const base = d.avg_6 ?? mean([d.avg_5, d.avg_7]), o = { night: d.night, first_night: b.first_night };
+    for (const z of SIZES) { o['avg_' + z] = d['avg_' + z] != null ? Math.round(d['avg_' + z]) : null; o['priced_' + z] = d['priced_' + z]; }
+    return { ...o, my_price: d.mine_shown != null ? Math.round(d.mine_shown) : null, estimated: d.mine == null && d.mine_shown != null ? 1 : 0, action: b.action,
+      suggested: d.mine_shown != null ? (b.action === 'keep' ? Math.round(d.mine_shown) : r5(d.mine_shown * (1 + b.change_pct / 100))) : base != null ? r5(base * (1 + b.markup_pct / 100)) : null };
+  }))
 });
 
 dash.calc('bylisting', {
@@ -543,7 +554,7 @@ dash.calc('updates', {
   description: 'For every pair of consecutive daily checks: stays newly booked, nights that reopened, and per-night price changes of 3% or more, grouped into runs of nights per house, with your price for the same nights if your house is open.',
   inputs: ['prices', 'availability', 'listings'],
   fn: (prices, availability, listings) => {
-    const role = roleOf(listings, 'all'), info = Object.fromEntries(listings.map((l) => [l.id, l]));
+    const role = roleOf(listings), info = Object.fromEntries(listings.map((l) => [l.id, l]));
     const me = listings.find((l) => l.mine === '1');
     const A = {};
     for (const a of availability) (A[a.scrape_date] = A[a.scrape_date] || {})[a.listing_id + '|' + a.night] = a.state;
@@ -583,7 +594,7 @@ dash.calc('updates', {
         const myOpen = n.filter((x) => A[cur][me.id + '|' + x] === 'O');
         const myPrice = mean(myOpen.map((x) => priceAt(cur, me.id + '|' + x)));
         const ref = g.type === 'booked' ? old : now;
-        out.push({ detected: cur, since: prev, type: g.type, listing_id: g.lid, listing: info[g.lid].listing, thumb: info[g.lid].thumb || null, mine: info[g.lid].mine,
+        out.push({ detected: cur, since: prev, type: g.type, listing_id: g.lid, listing: info[g.lid].listing, size: sizeOf(info[g.lid]), thumb: info[g.lid].thumb || null, mine: info[g.lid].mine,
           first_night: n[0], last_night: n[n.length - 1], checkout: addDays(n[n.length - 1], 1), nights: n.length,
           old_per_night: old != null ? Math.round(old) : null, new_per_night: now != null ? Math.round(now) : null,
           change_pct: old && now ? Math.round((now / old - 1) * 100) : null,
@@ -613,8 +624,8 @@ dash.calc('status', {
 });
 
 // Each house and night at its latest check: open or booked, and its price (open: price at that check; booked: last price seen while open).
-const finalNights = (prices, availability, listings, fromMonth, size = '6') => {
-  const role = roleOf(listings, size), PD = {}, PC = {};
+const finalNights = (prices, availability, listings, fromMonth) => {
+  const role = roleOf(listings), PD = {}, PC = {};
   for (const r of prices) {
     if (r.status !== 'ok' || r.per_night_usd == null) continue;
     const v = num(r.per_night_usd);
@@ -647,7 +658,7 @@ dash.calc('pastnights', {
     const last = availability.reduce((m, r) => (r.scrape_date > m ? r.scrape_date : m), '');
     if (!last) return [];
     const first = availability.reduce((m, r) => (r.scrape_date === last && (!m || r.night < m) ? r.night : m), '');
-    return evenCovered(finalNights(prices, availability, listings, monthAdd(last.slice(0, 7), -1), 'all').filter((x) => x.night < first)
+    return evenCovered(finalNights(prices, availability, listings, monthAdd(last.slice(0, 7), -1)).filter((x) => x.night < first)
       .map((x) => ({ scrape_date: x.s, listing_id: x.lid, night: x.night, open: x.open ? 1 : 0, price: x.open && x.own ? x.v : null, price_shown: x.open ? x.v : null,
         booked_since: !x.open && x.v != null ? 1 : 0, last_price: x.open ? null : x.v, last_seen: null, past: 1 })))
       .sort((a, b) => (a.night < b.night ? -1 : a.night > b.night ? 1 : a.listing_id < b.listing_id ? -1 : 1));
@@ -655,123 +666,106 @@ dash.calc('pastnights', {
 });
 
 dash.calc('chartdays', {
-  title: 'You vs. peers by night, with last month',
-  description: 'The same as "You vs. peers by night", with past nights from the start of last month in front (past = 1). Each past night is as of the latest check that still showed it (checked), booked nights at the last price seen before the booking.',
+  title: 'You vs. each size by night, with last month',
+  description: 'The same as "You vs. 5, 6 and 7 bedrooms by night", with past nights from the start of last month in front (past = 1). Each past night is as of the latest check that still showed it (checked), booked nights at the last price seen before the booking.',
   inputs: ['pastnights', 'nights', 'listings'],
-  fn: (pastnights, nights, listings) => SIZES.flatMap((size) => {
-    const rows = byNightRows(pastnights.concat(nights), listings, size), i = rows.findIndex((r) => r.peers);
-    return i < 0 ? [] : rows.slice(i).map((r) => ({ size, ...r })); // a group starts at the first night it was tracked
-  })
+  fn: (pastnights, nights, listings) => byNightRows(pastnights.concat(nights), listings)
 });
 
 dash.calc('rankmonth', {
   title: 'Each house by month: booked price and nights booked',
-  description: 'For each house and month, from last month to the end of the data: the average likely price of its booked nights (the last price seen before the booking), how many booked nights have a known price, and the share of nights booked. Each night uses the latest check that still showed it.',
+  description: 'For each house and month, from last month to the end of the data: the average likely price of its booked nights (the last price seen before the booking), how many booked nights have a known price, and the share of nights booked. view = all ranks every size on the nights when all of them were tracked; view = 5, 6 or 7 ranks you against that size on every night it was tracked. Rows without a house are the average of a size.',
   inputs: ['prices', 'availability', 'listings'],
-  fn: (prices, availability, listings) => SIZES.flatMap((size) => {
+  fn: (prices, availability, listings) => {
     const last = availability.reduce((m, r) => (r.scrape_date > m ? r.scrape_date : m), '');
     if (!last) return [];
-    const cur = last.slice(0, 7), info = Object.fromEntries(listings.map((l) => [l.id, l])), G = {}, M = {};
-    const fin = finalNights(prices, availability, listings, monthAdd(cur, -1), size), peerNights = new Set(fin.filter((x) => x.role === 'peer').map((x) => x.night));
-    for (const x of fin) {
-      if (!peerNights.has(x.night)) continue; // same nights for you and the group
-      const m = x.night.slice(0, 7), g = (G[m + '|' + x.lid] = G[m + '|' + x.lid] || { m, lid: x.lid, n: 0, b: 0, vs: [] });
-      const mm = (M[m] = M[m] || { lo: x.night, hi: x.night, asOf: '' });
-      g.n++; if (!x.open) { g.b++; if (x.v != null) g.vs.push(x.v); }
-      if (x.night < mm.lo) mm.lo = x.night; if (x.night > mm.hi) mm.hi = x.night;
-      if (x.night > last && x.s < last && x.s > mm.asOf) mm.asOf = x.s;
+    const cur = last.slice(0, 7), info = Object.fromEntries(listings.map((l) => [l.id, l])), byM = {};
+    for (const x of finalNights(prices, availability, listings, monthAdd(cur, -1))) {
+      const m = x.night.slice(0, 7), z = sizeOf(info[x.lid]), g = (byM[m] = byM[m] || { xs: [], on: {}, all: new Set() });
+      g.xs.push({ ...x, z }); g.all.add(x.night); if (x.role === 'peer') (g.on[z] = g.on[z] || new Set()).add(x.night);
     }
-    return Object.values(G).sort((a, b) => (a.m !== b.m ? (a.m < b.m ? -1 : 1) : a.lid < b.lid ? -1 : 1)).map((g) => {
-      const L = info[g.lid], mm = M[g.m];
-      return { size, month: g.m, past: g.m < cur ? 1 : 0, current: g.m === cur ? 1 : 0, first_night: mm.lo, last_night: mm.hi, as_of: mm.asOf || null,
-        listing_id: g.lid, listing: L.listing, mine: L.mine, thumb: L.thumb || null, nights: g.n, booked_nights: g.b,
-        booked_pct: g.n ? Math.round((g.b / g.n) * 100) : null, booked_priced: g.vs.length, avg_booked_price: g.vs.length ? Math.round(mean(g.vs)) : null };
-    });
-  })
+    const out = [];
+    for (const m of Object.keys(byM).sort()) for (const view of ['all', ...SIZES]) {
+      const { xs, on, all } = byM[m], zs = SIZES.filter((z) => on[z] && (view === 'all' || view === z));
+      if (!zs.length) continue;
+      const nights = [...on[zs[0]]].filter((n) => zs.every((z) => on[z].has(n))).sort(), ok = new Set(nights);
+      if (!nights.length) continue;
+      const H = {}, Z = {}; let asOf = '';
+      const add = (g, x) => { g.n++; if (!x.open) { g.b++; if (x.v != null) g.vs.push(x.v); } };
+      for (const x of xs) {
+        if (!ok.has(x.night) || (x.role === 'peer' && !zs.includes(x.z))) continue;
+        add((H[x.lid] = H[x.lid] || { n: 0, b: 0, vs: [] }), x);
+        if (x.role === 'peer') add((Z[x.z] = Z[x.z] || { n: 0, b: 0, vs: [] }), x);
+        if (x.night > last && x.s < last && x.s > asOf) asOf = x.s;
+      }
+      const row = (g, more) => ({ view, month: m, past: m < cur ? 1 : 0, current: m === cur ? 1 : 0, first_night: nights[0], last_night: nights[nights.length - 1], partial: nights.length < all.size ? 1 : 0, as_of: asOf || null, ...more,
+        nights: g.n, booked_nights: g.b, booked_pct: g.n ? Math.round((g.b / g.n) * 100) : null, booked_priced: g.vs.length, avg_booked_price: g.vs.length ? Math.round(mean(g.vs)) : null });
+      for (const lid of Object.keys(H).sort()) out.push(row(H[lid], { listing_id: lid, listing: info[lid].listing, size: sizeOf(info[lid]), mine: info[lid].mine, thumb: info[lid].thumb || null }));
+      for (const z of zs) out.push(row(Z[z], { listing_id: null, listing: z + '-bedroom average', size: z, mine: '0', thumb: null }));
+    }
+    return out;
+  }
 });
 
 dash.calc('monthsum', {
-  title: 'You vs. the typical peer, by month',
-  description: 'For each month from up to 3 months back to the end of the data: your average price per night against the peer median on the same nights (booked nights at the last price seen before the booking), the likely price of booked nights only (yours averaged, peers as a median, with how many nights have a known price), the share of nights booked, and open nights (peers: average per house). Each night uses the latest check that still showed it.',
+  title: 'You vs. each size, by month',
+  description: 'For each month from up to 3 months back to the end of the data: your average price per night and the average of each size on the same nights (booked nights at the last price seen before the booking), the average likely price of booked nights only (with how many have a known price), the share of nights booked, and open nights (per house). A size joins the price comparison when it has a price on at least half as many of your nights as the best-covered size. Each night uses the latest check that still showed it.',
   inputs: ['prices', 'availability', 'listings'],
-  fn: (prices, availability, listings) => SIZES.flatMap((size) => {
+  fn: (prices, availability, listings) => {
     const last = availability.reduce((m, r) => (r.scrape_date > m ? r.scrape_date : m), '');
     if (!last) return [];
-    const cur = last.slice(0, 7), byM = {};
-    const fin = finalNights(prices, availability, listings, monthAdd(cur, -3), size), peerNights = new Set(fin.filter((x) => x.role === 'peer').map((x) => x.night));
-    for (const x of fin) {
-      if (!peerNights.has(x.night)) continue; // same nights for you and the group
-      const m = x.night.slice(0, 7), g = (byM[m] = byM[m] || { nights: {}, lo: x.night, hi: x.night, asOf: '' });
+    const cur = last.slice(0, 7), size = Object.fromEntries(listings.map((l) => [l.id, sizeOf(l)])), byM = {};
+    for (const x of finalNights(prices, availability, listings, monthAdd(cur, -3))) {
+      const m = x.night.slice(0, 7), g = (byM[m] = byM[m] || { nights: {}, asOf: '' });
       (g.nights[x.night] = g.nights[x.night] || []).push(x);
-      if (x.night < g.lo) g.lo = x.night; if (x.night > g.hi) g.hi = x.night;
       if (x.night > last && x.s < last && x.s > g.asOf) g.asOf = x.s;
     }
+    const rnd = (v) => (v != null ? Math.round(v) : null);
     return Object.keys(byM).sort().map((m) => {
-      const g = byM[m], pairs = [], me = { n: 0, b: 0 }, pr = { n: 0, b: 0 }, houses = new Set(), myBk = [], prBk = [];
-      for (const night in g.nights) {
-        const xs = g.nights[night], mine = xs.find((x) => x.role === 'me'), ps = xs.filter((x) => x.role === 'peer');
-        if (mine) { me.n++; if (!mine.open) { me.b++; if (mine.v != null) myBk.push(mine.v); } }
-        for (const x of ps) { pr.n++; if (!x.open) { pr.b++; if (x.v != null) prBk.push(x.v); } houses.add(x.lid); }
-        const pm = med(ps.map((x) => x.v));
-        if (mine && mine.v != null && pm != null) pairs.push([mine.v, pm]);
+      const g = byM[m], ns = Object.keys(g.nights).sort(), me = { n: 0, b: 0, vs: [] }, G = Object.fromEntries(SIZES.map((z) => [z, { n: 0, b: 0, vs: [], houses: new Set(), on: 0 }])), days = [];
+      const add = (t, x) => { t.n++; if (!x.open) { t.b++; if (x.v != null) t.vs.push(x.v); } };
+      for (const night of ns) {
+        const xs = g.nights[night], mine = xs.find((x) => x.role === 'me'), day = { me: mine ? mine.v : null };
+        if (mine) add(me, mine);
+        for (const z of SIZES) {
+          const ps = xs.filter((x) => x.role === 'peer' && size[x.lid] === z);
+          for (const x of ps) { add(G[z], x); G[z].houses.add(x.lid); }
+          if (ps.length) G[z].on++;
+          day[z] = mean(ps.map((x) => x.v));
+        }
+        days.push(day);
       }
-      const my = mean(pairs.map((x) => x[0])), pm = mean(pairs.map((x) => x[1]));
-      return { size, month: m, past: m < cur ? 1 : 0, first_night: g.lo, last_night: g.hi, nights: Object.keys(g.nights).length, nights_compared: pairs.length,
-        my_price: my != null ? Math.round(my) : null, peer_price: pm != null ? Math.round(pm) : null, price_pct: my && pm ? Math.round((my / pm - 1) * 100) : null,
-        my_booked_pct: me.n ? Math.round((me.b / me.n) * 100) : null, peer_booked_pct: pr.n ? Math.round((pr.b / pr.n) * 100) : null,
-        my_open: me.n - me.b, peer_open: houses.size ? Math.round((pr.n - pr.b) / houses.size) : null, as_of: g.asOf || null,
-        my_booked_price: myBk.length ? Math.round(mean(myBk)) : null, my_booked_priced: myBk.length,
-        peer_booked_price: prBk.length ? Math.round(med(prBk)) : null, peer_booked_priced: prBk.length };
-    });
-  })
-});
-
-dash.calc('sizes', {
-  title: 'Each size at a glance',
-  description: 'For 5-, 6- and 7-bedroom houses: how many are tracked, the typical price per night on the nights where every size has a price, and the share of nights booked, from the latest check on.',
-  inputs: ['chartdays', 'listings'],
-  fn: (chartdays, listings) => {
-    const by = {}; for (const r of chartdays) if (!r.past) (by[r.size] = by[r.size] || {})[r.night] = r;
-    const have = SIZES.filter((z) => by[z]);
-    const shared = have.length ? Object.keys(by[have[0]]).filter((n) => have.every((z) => by[z][n] && by[z][n].peer_median_shown != null)) : [];
-    return SIZES.map((z) => {
-      const rows = Object.values(by[z] || {}), slots = rows.reduce((s, r) => s + r.peers, 0), v = mean(shared.map((n) => (by[z] ? by[z][n].peer_median_shown : null)));
-      return { size: z, houses: listings.filter((l) => l.mine !== '1' && l.peer_counted === '1' && sizeOf(l) === z).length, tracked: rows.length ? 1 : 0, nights_compared: shared.length,
-        per_night: v != null ? Math.round(v) : null, booked_pct: slots ? Math.round((rows.reduce((s, r) => s + r.peers_booked, 0) / slots) * 100) : null };
+      const cover = Object.fromEntries(SIZES.map((z) => [z, days.filter((d) => d.me != null && d[z] != null).length])), top = Math.max(...Object.values(cover));
+      const used = SIZES.filter((z) => cover[z] && cover[z] >= top / 2), both = days.filter((d) => d.me != null && used.length && used.every((z) => d[z] != null)), my = mean(both.map((d) => d.me));
+      const o = { month: m, past: m < cur ? 1 : 0, first_night: ns[0], last_night: ns[ns.length - 1], nights: ns.length, nights_compared: both.length, as_of: g.asOf || null,
+        my_price: rnd(my), my_booked_price: rnd(mean(me.vs)), my_booked_priced: me.vs.length, my_booked_pct: me.n ? Math.round((me.b / me.n) * 100) : null, my_open: me.n - me.b };
+      for (const z of SIZES) {
+        const t = G[z], v = used.includes(z) ? mean(both.map((d) => d[z])) : null;
+        o['price_' + z] = rnd(v); o['price_pct_' + z] = my && v ? Math.round((my / v - 1) * 100) : null;
+        o['booked_price_' + z] = rnd(mean(t.vs)); o['booked_priced_' + z] = t.vs.length;
+        o['booked_pct_' + z] = t.n ? Math.round((t.b / t.n) * 100) : null; o['open_' + z] = t.houses.size ? Math.round((t.n - t.b) / t.houses.size) : null; o['tracked_' + z] = t.on;
+      }
+      return o;
     });
   }
 });
 
 dash.calc('summary', {
   title: 'Headline figures',
-  description: 'Counts of reduce, keep and increase calls, your premium, averages and booking levels from the latest check.',
-  inputs: ['bydate', 'gaps', 'bylisting', 'nights'],
-  fn: (bydate, gaps, bylisting, nights) => {
-    const both = bydate.filter((r) => r.mine != null && r.peer_median != null);
-    const my = mean(both.map((r) => r.mine)), pm = mean(both.map((r) => r.peer_median));
-    const peers = bylisting.filter((r) => r.peer_counted === '1' && r.bedrooms === '6');
-    const meRow = bylisting.find((r) => r.mine === '1');
-    const slots = bydate.reduce((s, d) => s + d.peers, 0), bk = bydate.reduce((s, d) => s + d.peers_booked, 0);
-    const cnt = (a) => gaps.filter((g) => g.action === a).length;
-    return [{
-      scrape_date: nights.length ? nights[0].scrape_date : null,
-      gap_pct: my && pm ? Math.round((my / pm - 1) * 100) : null,
-      my_avg: my ? Math.round(my) : null, peer_avg: pm ? Math.round(pm) : null,
-      nights_compared: both.length,
-      gaps: gaps.length, reduce: cnt('reduce'), keep: cnt('keep'), increase: cnt('increase'),
-      my_open: bydate.filter((d) => d.me_open).length,
-      nights: bydate.length,
-      peer_open: peers.length ? Math.round(mean(peers.map((r) => ((100 - r.booked_pct) / 100) * bydate.length))) : null,
-      peer_booked_pct: slots ? Math.round((bk / slots) * 100) : null,
-      my_booked_pct: meRow ? meRow.booked_pct : null
-    }];
+  description: 'Your open nights in the latest check, your average price on them against the average of each size on the same nights, and how many nights the suggestions lower, keep or raise.',
+  inputs: ['bydate', 'plan', 'listings'],
+  fn: (bydate, plan, listings) => {
+    const me = listings.find((l) => l.mine === '1'), name = me && /\(([^)]+)\)/.exec(me.listing || ''), cnt = (a) => plan.filter((p) => p.action === a).length;
+    const o = { house: name ? name[1] : 'My house', scrape_date: bydate.length ? bydate[0].checked : null, last_night: bydate.length ? bydate[bydate.length - 1].night : null, nights: bydate.length,
+      my_open: plan.length, my_avg: plan.some((p) => p.my_price != null) ? Math.round(mean(plan.map((p) => p.my_price))) : null, reduce: cnt('reduce'), keep: cnt('keep'), increase: cnt('increase') };
+    for (const z of SIZES) {
+      const both = plan.filter((p) => p.my_price != null && p['avg_' + z] != null), a = mean(both.map((p) => p['avg_' + z]));
+      o['avg_' + z] = a != null ? Math.round(a) : null; o['vs_pct_' + z] = a ? Math.round((mean(both.map((p) => p.my_price)) / a - 1) * 100) : null;
+    }
+    return [o];
   }
 });
 
-// The size switch: every section under it shows the chosen group. The calls above it always use 6 bedrooms.
-const sizeView = { size: '6' }, sizeHooks = {};
-const ofSize = (d) => (d.status === 'ok' && d.data ? { ...d, data: d.data.filter((r) => r.size === sizeView.size) } : d);
-const drawSized = (name, f) => dash.draw(name, (box) => { sizeHooks[name] = () => f(box); f(box); });
 const usd = d3.format('$,.0f');
 const fmtDay = d3.utcFormat('%b %-d');
 const fmtDow = d3.utcFormat('%a %b %-d');
@@ -779,21 +773,26 @@ const P = (s) => new Date(s + 'T00:00:00Z');
 const S = () => { const s = dash.data('summary'); return s.status === 'ok' && s.data && s.data[0] ? s.data[0] : null; };
 const txt = (name, f) => dash.draw(name, (el) => { const r = S(); el.textContent = r ? f(r) : '—'; });
 const signed = (v) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%');
-const ACT = { reduce: 'Reduce', keep: 'Keep', increase: 'Increase' };
+const ACT = { reduce: 'Reduce', keep: 'Keep', increase: 'Increase', set: 'Set' };
 const setYou = () => document.querySelectorAll('.pp').forEach((e) => { if (dash.colors && dash.colors[0]) e.style.setProperty('--you', dash.colors[0]); });
-const ACT_FILL = { reduce: 'var(--color-warn)', keep: 'var(--you)', increase: 'var(--color-ok)' };
-const gapActions = () => { const g = dash.data('gaps'); const m = {}; if (g.status === 'ok' && g.data) for (const r of g.data) for (let i = 0; i < r.nights; i++) m[addDays(r.first_night, i)] = r.action; return m; };
+const ACT_FILL = { reduce: 'var(--color-warn)', keep: 'var(--you)', increase: 'var(--color-ok)', set: 'var(--you)' };
+const planBy = () => { const p = dash.data('plan'); return p.status === 'ok' && p.data ? Object.fromEntries(p.data.map((r) => [r.night, r])) : {}; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const zDot = (z) => el('i', 'zd z' + z);
+const zName = (z) => { const s = el('span', 'zn'); s.append(zDot(z), document.createTextNode(z + ' BR')); return s; };
+const money = (v) => (v != null ? usd(v) : '–');
 
 txt('s-date', (r) => fmtDay(P(r.scrape_date)));
+txt('s-horizon', (r) => String(r.nights));
 txt('s-lede', (r) => {
-  if (!r.gaps) return 'Your house has no open nights in the next ' + r.nights + ' days.';
-  const parts = [];
-  if (r.reduce) parts.push(r.reduce + (r.reduce === 1 ? ' gap needs' : ' gaps need') + ' a lower price');
-  if (r.increase) parts.push(r.increase + ' can go up');
-  if (r.keep) parts.push(r.keep + (r.keep === 1 ? ' is' : ' are') + ' priced right');
-  const g = r.gap_pct == null ? '' : ' Overall you are ' + (r.gap_pct === 0 ? 'level with' : Math.abs(r.gap_pct) + '% ' + (r.gap_pct > 0 ? 'above' : 'below')) + ' the typical peer on the same nights.';
-  return 'You have ' + r.gaps + ' open ' + (r.gaps === 1 ? 'gap' : 'gaps') + ': ' + parts.join(', ') + '.' + g;
+  if (!r.my_open) return 'Your house has no open nights through ' + fmtDay(P(r.last_night)) + '.';
+  const parts = SIZES.filter((z) => r['vs_pct_' + z] != null).map((z) => { const v = r['vs_pct_' + z]; return (v === 0 ? 'level with' : Math.abs(v) + '% ' + (v > 0 ? 'above' : 'below')) + ' the ' + z + '-bedroom houses'; });
+  return 'You have ' + r.my_open + ' open ' + (r.my_open === 1 ? 'night' : 'nights') + ' through ' + fmtDay(P(r.last_night)) + (r.my_avg != null ? ', at ' + usd(r.my_avg) + ' on average' : '') + '.'
+    + (parts.length ? ' On those nights you are ' + (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]) + '.' : '');
+});
+dash.draw('s-chips', (box) => {
+  setYou(); const r = S(); box.replaceChildren(); if (!r) return;
+  for (const [a, w] of [['reduce', 'to reduce'], ['keep', 'to keep'], ['increase', 'to increase']]) { if (!r[a]) continue; const c = el('span', 'chip a-' + a); c.append(el('i', 'dot'), document.createTextNode(r[a] + (r[a] === 1 ? ' night ' : ' nights ') + w)); box.appendChild(c); }
 });
 dash.draw('s-photo', (box) => {
   const d = dash.data('bylisting'); box.replaceChildren();
@@ -818,128 +817,81 @@ dash.draw('s-status', (box) => {
   if (r.apify_scraped_at) src += ' (Apify scan ' + et(r.apify_scraped_at) + ')';
   if (r.days) src += ' · ' + (r.apify_days != null && r.source !== 'Browser check' ? r.apify_days + ' of ' + r.days + ' days from Apify' : r.days + ' days');
   txt.appendChild(el('div', 'st-sub', src + (r.note ? '. ' + r.note + '.' : '')));
-  if (!fresh) txt.appendChild(el('div', 'st-sub', 'The daily update is late. The calls below may be out of date.'));
+  if (!fresh) txt.appendChild(el('div', 'st-sub', 'The daily update is late. The suggestions below may be out of date.'));
   box.append(el('i', 'dot'), txt);
 });
-drawSized('month-tiles', (box) => {
+// One card per month, made to be screenshot and sent on: it says whose house it is, when prices were checked and what they include.
+dash.draw('plan-cards', (box) => {
   setYou();
-  const d = ofSize(dash.data('monthsum')); box.replaceChildren();
+  const d = dash.data('plan'), b = dash.data('blocks'), s = S(); box.replaceChildren();
+  if (d.status === 'error' || b.status === 'error') { box.appendChild(el('div', 'empty', 'The open nights could not be worked out from the data.')); return; }
+  if (d.status !== 'ok' || !d.data || b.status !== 'ok' || !b.data || !s) return;
+  if (!d.data.length) { box.appendChild(el('div', 'empty', 'No open nights in the period checked. Nothing to price.')); return; }
+  const block = Object.fromEntries(b.data.map((r) => [r.first_night, r]));
+  const avg = (rows, k) => { const v = mean(rows.map((r) => r[k])); return v != null ? Math.round(v) : null; };
+  for (const m of [...new Set(d.data.map((r) => r.night.slice(0, 7)))].sort()) {
+    const rows = d.data.filter((r) => r.night.slice(0, 7) === m), card = el('article', 'shot'), hd = el('div', 'sh-h'), t = el('table', 'sh-t');
+    hd.append(el('b', null, d3.utcFormat('%B %Y')(P(m + '-01'))), el('span', null, s.house + ' · ' + rows.length + (rows.length === 1 ? ' open night' : ' open nights') + ' · checked ' + fmtDay(P(s.scrape_date))));
+    const th = el('thead'), cg = el('colgroup'), h1 = el('tr', 'sh-g'), h2 = el('tr'), g1 = el('th', null, 'Average price nearby'), g2 = el('th', 'mine', 'My house');
+    g1.colSpan = 3; g2.colSpan = 2; h1.append(el('th'), g1, g2);
+    h2.appendChild(el('th', null, 'Night')); for (const z of SIZES) { const c = el('th'); c.appendChild(zName(z)); h2.appendChild(c); }
+    h2.append(el('th', 'mine', 'My price'), el('th', 'mine', 'Suggested')); th.append(h1, h2);
+    for (const c of ['c0', 'cz', 'cz', 'cz', 'cm', 'cs']) cg.appendChild(el('col', c)); t.append(cg, th);
+    let thin = false, est = false;
+    for (const first of [...new Set(rows.map((r) => r.first_night))]) {
+      const xs = rows.filter((r) => r.first_night === first), B = block[first] || {}, tb = el('tbody', 'a-' + B.action), sum = el('tr', 'sh-s'), n1 = xs[0].night, n2 = xs[xs.length - 1].night;
+      const c0 = el('td', null, fmtDay(P(n1)) + (n1 === n2 ? '' : '–' + +n2.slice(8)));
+      sum.appendChild(c0); for (const z of SIZES) sum.appendChild(el('td', null, money(avg(xs, 'avg_' + z))));
+      const sg = el('td', 'sg'); sg.append(el('span', null, money(avg(xs, 'suggested'))), el('small', null, B.action === 'keep' ? 'keep' : B.change_pct != null ? signed(Math.round(B.change_pct)) : 'set'));
+      sum.append(el('td', 'mine', money(avg(xs, 'my_price'))), sg); tb.appendChild(sum);
+      if (xs.length > 1) for (const r of xs) {
+        const tr = el('tr'); tr.appendChild(el('td', null, d3.utcFormat('%a %-d')(P(r.night))));
+        for (const z of SIZES) { const few = r['priced_' + z] === 1; if (few) thin = true; tr.appendChild(el('td', few ? 'few' : null, money(r['avg_' + z]))); }
+        if (r.estimated) est = true;
+        tr.append(el('td', 'mine', (r.estimated ? '~' : '') + money(r.my_price)), el('td', 'sg', money(r.suggested))); tb.appendChild(tr);
+      }
+      t.appendChild(tb);
+    }
+    card.append(hd, t, el('div', 'sh-f', 'Per night as guests see it, with fees, before taxes.' + (est ? ' ~ No check-in that night: average of the nights around it.' : '') + (thin ? ' Gray: only one house has a known price.' : '')));
+    box.appendChild(card);
+  }
+});
+dash.draw('plan-why', (box) => {
+  const b = dash.data('blocks'); box.replaceChildren();
+  if (b.status !== 'ok' || !b.data) return;
+  for (const r of b.data) {
+    const li = el('li', 'a-' + r.action);
+    li.append(el('b', null, fmtDay(P(r.first_night)) + (r.nights > 1 ? ' – ' + fmtDay(P(r.last_night)) : '') + ': ' + ACT[r.action].toLowerCase() + (r.action !== 'keep' && r.change_pct != null ? ' ' + Math.abs(Math.round(r.change_pct)) + '%' : '') + '.'), document.createTextNode(' ' + r.reason));
+    box.appendChild(li);
+  }
+});
+
+dash.draw('month-tiles', (box) => {
+  setYou();
+  const d = dash.data('monthsum'); box.replaceChildren();
   if (d.status === 'error') { box.appendChild(el('div', 'empty', 'These figures could not load their data.')); return; }
   if (d.status !== 'ok' || !d.data) return;
   if (!d.data.length) { box.appendChild(el('div', 'empty', 'No nights in the latest check.')); return; }
-  const row = (label, you, peers, tag, cls, note) => {
-    const r = el('div', 'mt-r'), v = el('span', 'mt-v'), l = el('span', 'mt-l', label);
-    v.append(el('b', null, you), el('span', 'mt-p', ' vs ' + peers));
-    if (note) l.appendChild(el('small', null, note));
-    r.append(l, v, el('span', 'tag' + (cls ? ' ' + cls : ''), tag || ''));
-    return r;
-  };
   for (const r of d.data) {
-    const card = el('div', 'mt'), hd = el('div', 'mt-h');
+    const card = el('div', 'mt'), hd = el('div', 'mt-h'), t = el('table', 'mt-t'), th = el('thead'), hr = el('tr'), tb = el('tbody');
     const d1 = +r.first_night.slice(8), d2 = +r.last_night.slice(8), full = d1 === 1 && d2 === monthDays(r.month);
     hd.append(el('span', 'mt-m', d3.utcFormat('%B')(P(r.month + '-01'))),
       el('span', 'mt-n', (full ? '' : (d1 === d2 ? fmtDay(P(r.first_night)) : fmtDay(P(r.first_night)) + '–' + d2) + ' · ') + r.nights + (r.nights === 1 ? ' night' : ' nights') + (r.past ? ' · past' : r.as_of ? ' · as of ' + fmtDay(P(r.as_of)) : '')));
-    card.appendChild(hd);
-    const v = r.price_pct, cls = v == null ? '' : v > 3 ? 'a-reduce' : v < -3 ? 'a-increase' : 'a-keep';
-    card.appendChild(row('Price (all)', r.my_price != null ? usd(r.my_price) : '–', r.peer_price != null ? usd(r.peer_price) : '–',
-      v == null ? 'no shared nights' : Math.abs(v) <= 3 ? signed(v) + ' · similar' : signed(v) + (v > 0 ? ' higher' : ' lower'), cls));
-    const bp = r.my_booked_price != null && r.peer_booked_price != null ? Math.round((r.my_booked_price / r.peer_booked_price - 1) * 100) : null;
-    card.appendChild(row('Price (booked)', r.my_booked_price != null ? usd(r.my_booked_price) : '–', r.peer_booked_price != null ? usd(r.peer_booked_price) : '–',
-      r.my_booked_price == null && r.peer_booked_price == null ? 'no data yet' : bp == null ? '' : Math.min(r.my_booked_priced, r.peer_booked_priced) < 5 ? 'few nights' : bp === 0 ? 'same' : signed(bp), null,
-      r.my_booked_priced + ' vs ' + r.peer_booked_priced + ' nights'));
-    const db = r.peer_booked_pct == null ? null : r.my_booked_pct - r.peer_booked_pct;
-    card.appendChild(row('Booked', r.my_booked_pct != null ? r.my_booked_pct + '%' : '–', r.peer_booked_pct != null ? r.peer_booked_pct + '%' : '–',
-      db == null ? '' : db === 0 ? 'same' : (db > 0 ? '+' : '−') + Math.abs(db) + ' pts', null));
-    const dn = r.peer_open == null ? null : r.my_open - r.peer_open;
-    card.appendChild(row(r.past ? 'Unbooked' : 'Open nights', String(r.my_open), r.peer_open != null ? String(r.peer_open) : '–',
-      dn == null ? '' : dn === 0 ? 'same' : Math.abs(dn) + (dn > 0 ? ' more' : ' fewer'), null));
+    hr.append(el('th'), el('th', 'me', 'You')); for (const z of SIZES) { const c = el('th'); c.appendChild(zName(z)); hr.appendChild(c); } th.appendChild(hr);
+    const row = (label, mine, cells) => { const tr = el('tr'), one = (cls, [v, sub, sc]) => { const td = el('td', cls, v); if (sub) td.appendChild(el('small', sc || null, sub)); return td; };
+      tr.append(el('td', null, label), one('me', mine)); for (const c of cells) tr.appendChild(one(null, c)); tb.appendChild(tr); };
+    const nights = (n) => (n ? n + (n === 1 ? ' night' : ' nights') : '');
+    row('Price (all)', [money(r.my_price)], SIZES.map((z) => { const v = r['price_pct_' + z]; return [money(r['price_' + z]), v == null ? '' : signed(v), v == null ? '' : v > 3 ? 'a-reduce' : v < -3 ? 'a-increase' : 'a-keep']; }));
+    row('Price (booked)', [money(r.my_booked_price), nights(r.my_booked_priced)], SIZES.map((z) => [money(r['booked_price_' + z]), nights(r['booked_priced_' + z])]));
+    row('Booked', [r.my_booked_pct != null ? r.my_booked_pct + '%' : '–'], SIZES.map((z) => [r['booked_pct_' + z] != null ? r['booked_pct_' + z] + '%' : '–']));
+    row(r.past ? 'Unbooked nights' : 'Open nights', [String(r.my_open)], SIZES.map((z) => [r['open_' + z] != null ? String(r['open_' + z]) : '–']));
+    t.append(th, tb); card.append(hd, t);
+    const part = SIZES.filter((z) => r['tracked_' + z] < r.nights), n = part.length ? r['tracked_' + part[0]] : 0;
+    if (part.length) card.appendChild(el('div', 'mt-f', part.join(' and ') + ' BR: ' + (n ? 'only ' + n + ' of ' + r.nights + ' nights tracked' : 'not tracked yet')));
     box.appendChild(card);
   }
 });
 
-dash.draw('s-chips', (box) => {
-  setYou(); const r = S(); box.replaceChildren(); if (!r) return;
-  for (const a of ['reduce', 'keep', 'increase']) { if (!r[a]) continue; const c = el('span', 'chip a-' + a); c.append(el('i', 'dot'), document.createTextNode(r[a] + ' ' + ACT[a].toLowerCase())); box.appendChild(c); }
-});
-txt('s-horizon', (r) => String(r.nights));
-
-drawSized('size-switch', (box) => {
-  setYou();
-  const d = dash.data('sizes'); box.replaceChildren();
-  if (d.status !== 'ok' || !d.data) return;
-  for (const r of d.data) {
-    const b = el('button', 'sz'); b.type = 'button'; b.setAttribute('aria-pressed', String(r.size === sizeView.size)); b.disabled = !r.tracked;
-    b.append(el('b', null, r.size + ' BR'), el('span', null, r.per_night != null ? usd(r.per_night) + ' a night' : 'no price yet'), el('span', null, r.booked_pct != null ? r.booked_pct + '% booked' : 'not in this check'));
-    b.addEventListener('click', () => {
-      if (sizeView.size === r.size) return;
-      const y = box.getBoundingClientRect().top;
-      sizeView.size = r.size; chartView.minH = {}; Object.values(sizeHooks).forEach((h) => h());
-      scrollBy(0, box.getBoundingClientRect().top - y);
-      const on = box.querySelector('[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true });
-    });
-    box.appendChild(b);
-  }
-});
-drawSized('size-note', (box) => {
-  const d = dash.data('sizes'), r = d.status === 'ok' && d.data ? d.data.find((x) => x.size === sizeView.size) : null; if (!r) { box.textContent = ''; return; }
-  box.textContent = 'Showing you against ' + r.houses + ' houses with ' + sizeView.size + ' bedrooms' + (sizeView.size === '6' ? ', the same size as yours.' : '. Tracked since Dec 22, so there is little history yet.')
-    + (r.nights_compared ? ' Typical prices above use the ' + r.nights_compared + ' nights where every size has one.' : '');
-});
-
-const openGapNights = new Set();
-dash.draw('gap-cards', (box) => {
-  setYou();
-  const d = dash.data('gaps'); box.replaceChildren();
-  if (d.status === 'error') { box.appendChild(el('div', 'empty', 'The gaps could not be worked out from the data.')); return; }
-  if (d.status !== 'ok' || !d.data) return;
-  if (!d.data.length) { box.appendChild(el('div', 'empty', 'No open nights in the period checked. Nothing to change.')); return; }
-  const bd = dash.data('bydate'); const nightsBy = Object.fromEntries((bd.data || []).map((r) => [r.night, r]));
-  for (const g of d.data) {
-    const card = el('article', 'card a-' + g.action); card.dataset.key = g.first_night;
-    const top = el('div', 'ctop'); const left = el('div');
-    left.append(el('div', 'dates', fmtDay(P(g.first_night)) + ' – ' + fmtDay(P(g.checkout))),
-      el('div', 'when', g.nights + (g.nights === 1 ? ' night' : ' nights') + ' open · ' + (g.days_ahead <= 0 ? 'starts today' : g.days_ahead === 1 ? 'starts tomorrow' : 'starts in ' + g.days_ahead + ' days')));
-    top.append(left, el('span', 'pill', ACT[g.action])); card.appendChild(top);
-    const pr = el('div', 'prices');
-    if (g.my_per_night != null && g.suggested_per_night != null && g.action !== 'keep') {
-      const now = el('span', 'now'); const s = el('s', null, usd(g.my_per_night)); now.append(s);
-      pr.append(now, el('span', 'to', usd(g.suggested_per_night)), el('span', 'chg', signed(g.change_pct)), el('span', 'per', 'per night'));
-    } else if (g.my_per_night != null) {
-      pr.append(el('span', 'to', usd(g.my_per_night)), el('span', 'per', 'per night, keep as is'));
-    } else if (g.suggested_per_night != null) {
-      pr.append(el('span', 'now', 'No price shown now'), el('span', 'to', usd(g.suggested_per_night)), el('span', 'per', 'per night, to match peers'));
-    } else pr.append(el('span', 'now', 'No price shown for these dates'));
-    card.appendChild(pr);
-    card.appendChild(el('div', 'peers', 'Peers ' + (g.peer_per_night != null ? usd(g.peer_per_night) + ' per night' : 'no price yet') + (g.peers_booked_pct != null ? ' · ' + g.peers_booked_pct + '% booked' : '')));
-    card.appendChild(el('p', 'why', g.reason));
-    const myId = ((dash.data('bylisting').data || []).find((l) => l.mine === '1') || {}).listing_id, gh = g.nights >= 2 ? roomUrl(myId, g.first_night, g.nights) : null;
-    if (gh) card.appendChild(extLink(gh, 'glink', 'See these dates on Airbnb \u2197'));
-    const det = el('details', 'nights'); det.appendChild(el('summary', null, 'Night by night'));
-    if (openGapNights.has(g.first_night)) det.open = true;
-    det.addEventListener('toggle', () => { if (det.open) openGapNights.add(g.first_night); else openGapNights.delete(g.first_night); });
-    const t = el('table'); const hr = el('tr'); ['Night', 'You', 'Peers', 'Booked'].forEach((h) => hr.appendChild(el('th', null, h))); const th = el('thead'); th.appendChild(hr); t.appendChild(th);
-    const tb = el('tbody');
-    for (let i = 0; i < g.nights; i++) {
-      const n = new Date(P(g.first_night).getTime() + i * 864e5).toISOString().slice(0, 10); const r = nightsBy[n] || {};
-      const tr = el('tr'); tr.append(el('td', null, fmtDow(P(n))), el('td', r.mine == null ? 'bk' : null, r.mine != null ? usd(r.mine) : r.mine_shown != null ? usd(r.mine_shown) + '*' : 'no price'),
-        el('td', null, r.peer_median_shown == null ? '–' : usd(r.peer_median_shown)), el('td', null, r.peers ? r.peers_booked + ' of ' + r.peers : '–'));
-      tb.appendChild(tr);
-    }
-    t.appendChild(tb); det.appendChild(t);
-    if (g.nights > 1) det.appendChild(el('div', 'per', '* No stay can start that night; shown at the average of the nights around it.')); card.appendChild(det);
-    box.appendChild(card);
-  }
-});
-
-function tip(box, lines, ev) {
-  let t = box.querySelector('.tip'); if (!t) { t = el('div', 'tip'); box.appendChild(t); }
-  t.replaceChildren(...lines.map((l) => (typeof l === 'string' ? el('div', null, l) : l))); t.hidden = false;
-  const b = box.getBoundingClientRect(); let x = ev.clientX - b.left + 12, y = ev.clientY - b.top - t.offsetHeight - 10;
-  if (x + t.offsetWidth > b.width) x = Math.max(0, ev.clientX - b.left - t.offsetWidth - 12);
-  if (y < 0) y = Math.min(ev.clientY - b.top + 14, Math.max(0, b.height - t.offsetHeight));
-  t.style.left = x + 'px'; t.style.top = y + 'px';
-}
-const untip = (box) => { const t = box.querySelector('.tip'); if (t) t.hidden = true; };
 const failText = (box, id) => { const s = dash.data(id).status; box.textContent = s === 'error' ? 'This chart could not load its data.' : '—'; };
 const axisStyle = (a) => a.call((g) => g.selectAll('.domain,line').style('stroke', 'var(--cds-chart-axis)'));
 
@@ -1015,73 +967,83 @@ const nightData = () => {
   const N = dash.data('nights'), B = dash.data('bylisting'), PN = dash.data('pastnights');
   const info = B.status === 'ok' && B.data ? Object.fromEntries(B.data.map((l) => [l.listing_id, l])) : {};
   const byNight = {};
-  if (N.status === 'ok' && N.data) for (const z of (PN.status === 'ok' && PN.data ? PN.data : []).concat(N.data)) { const L = info[z.listing_id]; if (L && (L.mine === '1' || (L.peer_counted === '1' && L.bedrooms === sizeView.size))) (byNight[z.night] = byNight[z.night] || []).push(z); }
+  if (N.status === 'ok' && N.data) for (const z of (PN.status === 'ok' && PN.data ? PN.data : []).concat(N.data)) { const L = info[z.listing_id]; if (L && (L.mine === '1' || L.peer_counted === '1')) (byNight[z.night] = byNight[z.night] || []).push(z); }
   return { info, byNight };
 };
-const yourState = (r, act) => (r.past ? (r.me_open ? 'you were not booked' : 'you were booked') : r.me_open ? 'you are open' + (act[r.night] ? ' · ' + ACT[act[r.night]].toLowerCase() : '') : r.me_stuck ? 'you: too short to book' : 'you are booked');
-const navSub = (r, act) => (r.past ? 'past, as of the ' + fmtDay(P(r.checked)) + ' check · ' : '') + yourState(r, act);
+const yourState = (r, plan) => (r.past ? (r.me_open ? 'you were not booked' : 'you were booked') : r.me_open ? 'you are open' + (plan[r.night] ? ' · ' + ACT[plan[r.night].action].toLowerCase() : '') : r.me_stuck ? 'you: too short to book' : 'you are booked');
+const navSub = (r, plan) => (r.past ? 'past, as of the ' + fmtDay(P(r.checked)) + ' check · ' : '') + yourState(r, plan);
+const Z_FILL = Object.fromEntries(SIZES.map((z) => [z, 'var(--z' + z + ')']));
+const openShade = (svg, rows, x, dx, top, bottom, plan) => svg.append('g').selectAll('rect').data(rows.filter((r) => r.me_open && !r.past)).join('rect').attr('x', (r) => x(r.t)).attr('width', dx).attr('y', top).attr('height', bottom - top)
+  .style('fill', (r) => ACT_FILL[(plan[r.night] || {}).action] || 'var(--you)').style('opacity', 0.14);
 
-drawSized('date-chart', (box) => {
+dash.draw('date-chart', (box) => {
   setYou();
   const paint = () => {
-    const d = ofSize(dash.data('chartdays'));
+    const d = dash.data('chartdays');
     if (d.status !== 'ok' || !d.data || !d.data.length) { failText(box, 'chartdays'); return; }
     box.replaceChildren();
-    const rows = viewRows(d);
+    const rows = viewRows(d), plan = planBy();
     box.appendChild(rangeChips(rows.months));
     const plot = el('div'); box.appendChild(plot);
-    const W = Math.max(280, box.clientWidth), narrow = W < 500, H = narrow ? 240 : 290, m = { t: 10, r: 8, b: 24, l: narrow ? 40 : 48 };
-    const svg = d3.select(plot).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Your price per night against the peer median and range for each night');
+    const W = Math.max(280, box.clientWidth), narrow = W < 500, H = narrow ? 260 : 320, m = { t: 10, r: 34, b: 24, l: narrow ? 40 : 48 };
+    const svg = d3.select(plot).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Your price per night against the average price of 5-, 6- and 7-bedroom houses for each night');
     const x = d3.scaleUtc().domain([rows[0].t, new Date(+rows[rows.length - 1].t + 864e5)]).range([m.l, W - m.r]);
-    const dx = (x(new Date(+rows[0].t + 864e5)) - x(rows[0].t));
-    const cx = (r) => x(r.t) + dx / 2;
-    const ymax = d3.max(rows, (r) => Math.max(r.mine_shown || 0, r.shown_max || 0)) || 1;
-    const y = d3.scaleLinear().domain([0, ymax * 1.08]).nice().range([H - m.b, m.t]);
-    const act = gapActions(), many = rows.length > 45;
+    const dx = (x(new Date(+rows[0].t + 864e5)) - x(rows[0].t)), cx = (r) => x(r.t) + dx / 2;
+    const ymax = d3.max(rows, (r) => Math.max(r.mine_shown || 0, ...SIZES.map((z) => r['avg_' + z] || 0))) || 1;
+    const y = d3.scaleLinear().domain([0, ymax * 1.08]).nice().range([H - m.b, m.t]), many = rows.length > 45;
     pastLayer(svg, rows, x, dx, m.t, H - m.b, true);
-    svg.append('g').selectAll('rect').data(rows.filter((r) => r.me_open && !r.past)).join('rect').attr('x', (r) => x(r.t)).attr('width', dx).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', (r) => ACT_FILL[act[r.night]] || 'var(--you)').style('opacity', 0.14);
+    openShade(svg, rows, x, dx, m.t, H - m.b, plan);
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(narrow ? (many ? 4 : 5) : 8).tickFormat(fmtDay).tickSizeOuter(0)).call(axisStyle);
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(narrow ? 4 : 5).tickFormat(usd).tickSize(-(W - m.l - m.r))).call((a) => a.select('.domain').remove()).call((a) => a.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
-    svg.append('path').datum(rows).attr('d', d3.area().defined((r) => r.shown_min != null).x(cx).y0((r) => y(r.shown_min)).y1((r) => y(r.shown_max))).style('fill', 'var(--cds-chart-muted)').style('opacity', 0.3);
-    svg.append('path').datum(rows).attr('d', d3.line().defined((r) => r.peer_median_shown != null).x(cx).y((r) => y(r.peer_median_shown))).style('fill', 'none').style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 2);
+    const ends = [];
+    for (const z of SIZES) {
+      const k = 'avg_' + z, has = (r) => r && r[k] != null;
+      svg.append('path').datum(rows).attr('d', d3.line().defined(has).x(cx).y((r) => y(r[k]))).style('fill', 'none').style('stroke', Z_FILL[z]).style('stroke-width', 2).style('stroke-linejoin', 'round');
+      svg.append('g').selectAll('circle').data(rows.filter((r, i) => has(r) && !has(rows[i - 1]) && !has(rows[i + 1]))).join('circle').attr('cx', cx).attr('cy', (r) => y(r[k])).attr('r', 2.5).style('fill', Z_FILL[z]); // a night on its own draws no line
+      const e = rows.filter(has).pop(); if (e && e === rows[rows.length - 1]) ends.push({ z, y: y(e[k]) });
+    }
+    ends.sort((a, b) => a.y - b.y);
+    if (ends.every((e, i) => !i || e.y - ends[i - 1].y >= 11)) for (const e of ends) svg.append('text').attr('x', W - m.r + 4).attr('y', e.y + 4).text(e.z + ' BR');
     svg.append('path').datum(rows).attr('d', d3.line().defined((r) => r.mine_shown != null).x(cx).y((r) => y(r.mine_shown))).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2.5);
     svg.append('g').selectAll('circle').data(rows.filter((r) => r.mine_shown != null)).join('circle').attr('cx', cx).attr('cy', (r) => y(r.mine_shown)).attr('r', many ? 3 : 3.5).style('fill', dash.colors[0]);
     const hair = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--color-fg)').style('stroke-width', 1).style('opacity', 0);
-    const pmark = svg.append('circle').attr('r', 4.5).style('fill', 'var(--color-panel)').style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 2).style('opacity', 0);
-    const mark = svg.append('circle').attr('r', 6).style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2).style('opacity', 0);
+    const dots = Object.fromEntries([...SIZES, 'me'].map((z) => [z, svg.append('circle').attr('r', z === 'me' ? 6 : 4.5).style('fill', z === 'me' ? dash.colors[0] : Z_FILL[z]).style('stroke', 'var(--color-panel)').style('stroke-width', 2).style('opacity', 0)]));
     const { info, byNight } = nightData();
-    const foot = (r) => 'Peer median ' + (r.peer_median_shown != null ? usd(r.peer_median_shown) : '–') + ' · ' + r.peers_booked + ' of ' + r.peers + ' peers booked';
-    const brief = (r) => ['You: ' + (r.past && r.me_open ? 'not booked' + (r.mine_shown != null ? ', last at ' + usd(r.mine_shown) : '') : r.me_stuck ? 'open, but too short to book (minimum stay)' : r.mine_shown != null ? usd(r.mine_shown) + (r.mine == null ? ' (average of the nights around it)' : '') : r.me_open ? 'open, no price' : r.mine_booked != null ? 'booked, likely at ' + usd(r.mine_booked) + ' (last price seen)' : 'booked'), foot(r)];
-    // You and every open peer, highest first; booked houses after, at their last price. Each row opens that house on Airbnb.
-    const detail = (r) => {
-      const xs = (byNight[r.night] || []).map((z) => { const L = info[z.listing_id], open = +z.open === 1;
-        return { L, mine: L.mine === '1', open, v: open ? z.price_shown : z.last_price, cov: open && z.price == null && z.price_shown != null, stuck: open && +z.stuck === 1 }; });
-      const byV = (a, b) => (b.v ?? -1) - (a.v ?? -1);
-      const open = xs.filter((z) => z.open).sort(byV), bk = xs.filter((z) => !z.open).sort(byV);
-      const w = el('div', 'nt');
-      if (r.past && open.length) w.appendChild(el('div', 'nt-s', 'Not booked'));
-      const line = (z, txt) => {
-        const cls = 'nt-r' + (z.mine ? ' me' : '') + (z.open ? '' : ' nb'), kids = [thumbOf(z.L), el('span', 'nt-n', z.mine ? 'You' : z.L.listing), el('span', 'nt-p', txt)];
-        const href = roomUrl(z.L.listing_id, z.open && !z.stuck && !r.past ? r.night : null);
-        if (href) return extLink(href, cls, ...kids);
-        const dv = el('div', cls); dv.append(...kids); return dv;
-      };
-      for (const z of open) w.appendChild(line(z, z.v != null ? usd(z.v) + (z.cov ? '*' : '') : z.stuck ? 'too short to book' : 'no price'));
-      if (bk.length) { w.appendChild(el('div', 'nt-s', 'Booked')); for (const z of bk) w.appendChild(line(z, z.v != null ? 'likely ' + usd(z.v) : 'price never seen')); }
-      w.appendChild(el('div', 'nt-f', foot(r)));
-      if (open.some((z) => z.cov)) w.appendChild(el('div', 'nt-f', '* No stay can start that night; shown at the average of the nights around it.'));
-      if (bk.length) w.appendChild(el('div', 'nt-f', (bk.some((z) => z.v != null) ? 'Likely = last price seen before the booking; it counts in the median and range. ' : '') + (bk.some((z) => z.v == null) ? 'Never seen = booked before the daily checks saw it open.' : '')));
+    // The night's figures, then every house by size: open ones first, highest price first. Each row opens that house on Airbnb.
+    const figures = (r) => {
+      const w = el('div', 'nf'), one = (head, v, sub, cls) => { const c = el('div', cls || null); c.append(head, el('b', null, v), el('small', null, sub)); w.appendChild(c); };
+      for (const z of SIZES) one(zName(z), money(r['avg_' + z]), r['houses_' + z] ? r['booked_' + z] + ' of ' + r['houses_' + z] + ' booked' : 'not tracked');
+      one(el('span', 'zn', 'You'), r.mine_shown != null ? usd(r.mine_shown) + (r.mine == null ? '*' : '') : r.mine_booked != null ? usd(r.mine_booked) : '–', r.mine_shown != null ? (r.past ? 'not booked' : 'open') : r.me_stuck ? 'too short to book' : r.me_open ? 'open, no price' : r.mine_booked != null ? 'booked, likely' : 'booked', 'me');
+      const p = r.past ? null : plan[r.night]; if (p) one(el('span', 'zn', 'Suggested'), money(p.suggested), ACT[p.action].toLowerCase(), 'sg a-' + p.action);
       return w;
+    };
+    const detail = (r) => {
+      const xs = (byNight[r.night] || []).map((q) => { const L = info[q.listing_id], open = +q.open === 1;
+        return { L, z: L.bedrooms, mine: L.mine === '1', open, v: open ? q.price_shown : q.last_price, cov: open && q.price == null && q.price_shown != null, stuck: open && +q.stuck === 1 }; });
+      const w = el('div', 'nt');
+      for (const z of SIZES) {
+        const list = xs.filter((q) => q.z === z).sort((a, b) => b.open - a.open || (b.v ?? -1) - (a.v ?? -1)); if (!list.length) continue;
+        const g = el('div', 'nt-g'), h = el('div', 'nt-s'); h.append(zName(z), document.createTextNode(r['avg_' + z] != null ? 'average ' + usd(r['avg_' + z]) : 'no price known')); g.appendChild(h);
+        for (const q of list) {
+          const t = q.open ? (q.v != null ? usd(q.v) + (q.cov ? '*' : '') : q.stuck ? 'too short to book' : 'no price') : 'booked' + (q.v != null ? ' · ' + usd(q.v) : '');
+          g.appendChild(extLink(roomUrl(q.L.listing_id, q.open && !q.stuck && !r.past ? r.night : null), 'nt-r' + (q.mine ? ' me' : '') + (q.open ? '' : ' nb'), thumbOf(q.L), el('span', 'nt-n', q.mine ? 'You' : q.L.listing), el('span', 'nt-p', t)));
+        }
+        w.appendChild(g);
+      }
+      const notes = [];
+      if (xs.some((q) => !q.open && q.v != null)) notes.push('A booked house counts at the last price seen before the booking.');
+      if (xs.some((q) => !q.open && q.v == null)) notes.push('Booked with no price: booked before the daily checks saw it open.');
+      if (xs.some((q) => q.cov)) notes.push('* No stay can start that night; shown at the average of the nights around it.');
+      const f = el('div', 'nt-f', notes.join(' '));
+      return [w, f];
     };
     const panel = el('div', 'npanel'); box.appendChild(panel);
     const select = () => {
       const r = rows.byN[chartView.night]; if (!r) return;
       hair.attr('x1', cx(r)).attr('x2', cx(r)).style('opacity', 0.45);
-      if (r.mine_shown != null) mark.attr('cx', cx(r)).attr('cy', y(r.mine_shown)).style('opacity', 1); else mark.style('opacity', 0);
-      if (r.peer_median_shown != null) pmark.attr('cx', cx(r)).attr('cy', y(r.peer_median_shown)).style('opacity', 1); else pmark.style('opacity', 0);
-      const body = byNight[r.night] ? [detail(r)] : brief(r).map((t) => el('div', null, t));
-      panel.replaceChildren(nightNav(rows, r, navSub(r, act)), ...body, el('div', 'nhint', 'Tap or slide sideways on the chart, or use ‹ › to step a night. Tap a house to open it on Airbnb.'));
-      steadyPanel(panel, 'date', W);
+      for (const k of Object.keys(dots)) { const v = k === 'me' ? r.mine_shown : r['avg_' + k]; if (v != null) dots[k].attr('cx', cx(r)).attr('cy', y(v)).style('opacity', 1); else dots[k].style('opacity', 0); }
+      panel.replaceChildren(nightNav(rows, r, navSub(r, plan)), figures(r), ...(byNight[r.night] ? detail(r) : []), el('div', 'nhint', 'Tap or slide sideways on the chart, or use ‹ › to step a night. Tap a house to open it on Airbnb.'));
+      steadyPanel(panel, 'date' + chartView.range, W);
     };
     chartHooks.date = { paint, select };
     bindPick(svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent'), svg, rows, m.l, dx);
@@ -1094,7 +1056,7 @@ const updBadge = (r) => (r.type === 'booked' ? 'Booked' : r.type === 'reopened' 
 const updRange = (r) => (r.type === 'price' ? 'Check-in ' + fmtDay(P(r.first_night)) + (r.nights > 1 ? ' – ' + fmtDay(P(r.last_night)) : '') : fmtDay(P(r.first_night)) + ' – ' + fmtDay(P(r.checkout)) + ' · ' + r.nights + (r.nights === 1 ? ' night' : ' nights'));
 const thumbImg = (src, cls) => { if (/^(\/_blob\/[0-9a-f]+|thumbs\/\d+\.jpg)$/.test(src || '')) { const im = el('img', cls); im.src = src; im.alt = ''; im.loading = 'lazy'; return im; } return el('span', cls); };
 const FEED_STEP = 12, FEED_TYPES = [['all', 'All'], ['booked', 'Bookings'], ['reopened', 'Reopened'], ['price', 'Price moves']];
-const feedState = { type: 'all', house: 'all', shown: FEED_STEP };
+const feedState = { size: 'all', type: 'all', house: 'all', shown: FEED_STEP };
 const feedWord = { booked: ['booking', 'bookings'], reopened: ['reopened', 'reopened'], price: ['price move', 'price moves'] };
 const feedDetail = (u) => (u.type === 'booked' ? (u.old_per_night != null ? 'Booked, likely at ' + usd(u.old_per_night) + ' per night' : 'Booked; no price seen before it went')
   : u.type === 'reopened' ? (u.new_per_night != null ? 'Open again at ' + usd(u.new_per_night) + ' per night' : 'Open again, no price shown yet')
@@ -1103,7 +1065,8 @@ const feedItem = (u) => {
   const mine = u.mine === '1', it = el('div', 'fi' + (mine ? ' me' : '')), b = el('div', 'fi-b'), top = el('div', 'fi-t');
   const href = roomUrl(u.listing_id, u.type === 'price' ? u.first_night : u.type === 'reopened' && u.nights >= 2 ? u.first_night : null, u.type === 'reopened' ? u.nights : 2);
   const nm = el('span', 'fi-n', mine ? 'Your house' : u.listing);
-  top.append(href ? extLink(href, 'fi-a', nm) : nm, el('span', 'ubadge t-' + u.type, updBadge(u)));
+  const who = el('span', 'fi-w'), zb = el('span', 'zb'); zb.append(zDot(u.size), document.createTextNode(u.size + ' BR')); who.append(href ? extLink(href, 'fi-a', nm) : nm, zb);
+  top.append(who, el('span', 'ubadge t-' + u.type, updBadge(u)));
   b.append(top, el('div', 'xdates', updRange(u)), el('div', 'xdet', feedDetail(u)));
   if (!mine) {
     const you = el('div', 'xyou');
@@ -1119,10 +1082,10 @@ const feedItem = (u) => {
   return it;
 };
 
-const RANK_MIN = 5, rankState = { month: null, sort: 'booked' };
-drawSized('rank-houses', (box) => {
+const RANK_MIN = 5, rankState = { month: null, sort: 'booked', view: 'all' };
+dash.draw('rank-houses', (box) => {
   setYou();
-  const d = ofSize(dash.data('rankmonth')), ms = ofSize(dash.data('monthsum'));
+  const d = dash.data('rankmonth');
   box.replaceChildren();
   if (d.status === 'error') { box.appendChild(el('div', 'empty', 'The ranking could not load its data.')); return; }
   if (d.status !== 'ok' || !d.data) return;
@@ -1130,7 +1093,6 @@ drawSized('rank-houses', (box) => {
   const months = [...new Set(d.data.map((r) => r.month))].sort();
   const cur = (d.data.find((r) => r.current) || { month: months[0] }).month;
   if (!months.includes(rankState.month)) rankState.month = months.includes(cur) ? cur : months[0];
-  const MS = ms.status === 'ok' && ms.data ? Object.fromEntries(ms.data.map((r) => [r.month, r])) : {};
   const multiYear = new Set(months.map((m) => m.slice(0, 4))).size > 1;
   const mName = (m) => d3.utcFormat('%b')(P(m + '-01')) + (multiYear ? ' ’' + m.slice(2, 4) : '');
   const when = (m) => (m < cur ? 'Last month' : m === cur ? 'This month' : m === monthAdd(cur, 1) ? 'Next month' : 'Later');
@@ -1151,12 +1113,18 @@ drawSized('rank-houses', (box) => {
       const c = el('button', 'fchip', label); c.type = 'button'; c.setAttribute('aria-pressed', String(rankState.sort === k));
       c.addEventListener('click', () => { rankState.sort = k; paint(); }); srt.appendChild(c);
     }
-    const rows = d.data.filter((r) => r.month === rankState.month);
+    const zs = el('div', 'fchips'); zs.setAttribute('role', 'group'); zs.setAttribute('aria-label', 'House size');
+    for (const v of ['all', ...SIZES]) {
+      const c = el('button', 'fchip'); c.type = 'button'; c.setAttribute('aria-pressed', String(rankState.view === v)); c.append(v === 'all' ? 'All sizes' : zName(v));
+      c.addEventListener('click', () => { rankState.view = v; paint(); }); zs.appendChild(c);
+    }
+    const inView = d.data.filter((r) => r.month === rankState.month && r.view === rankState.view), rows = inView.filter((r) => r.listing_id);
+    if (!rows.length) { bar.appendChild(srt); box.append(tabs, zs, bar, el('div', 'empty', 'The ' + rankState.view + '-bedroom houses were not tracked that month. Tracking began Dec 22.')); tabs.scrollLeft = keep; return; }
     const r0 = rows[0], d1 = +r0.first_night.slice(8), d2 = +r0.last_night.slice(8), full = d1 === 1 && d2 === monthDays(r0.month);
     const ctx = (full ? 'All of ' + d3.utcFormat('%B')(P(r0.month + '-01')) : fmtDay(P(r0.first_night)) + (d1 === d2 ? '' : '–' + d2)) + ' · ' + (d2 - d1 + 1) + ' nights'
-      + (r0.past ? ' · how they ended' : r0.as_of ? ' · as of the ' + fmtDay(P(r0.as_of)) + ' check' : '');
+      + (r0.partial ? ' tracked for ' + (r0.view === 'all' ? 'every size' : 'this size') : '') + (r0.past ? ' · how they ended' : r0.as_of ? ' · as of the ' + fmtDay(P(r0.as_of)) + ' check' : '');
     bar.append(srt, el('span', 'rk-ctx', ctx));
-    box.append(tabs, bar);
+    box.append(tabs, zs, bar);
     tabs.scrollLeft = keep;
     const few = (r) => r.avg_booked_price != null && r.booked_priced < RANK_MIN;
     const grp = (r) => (r.avg_booked_price == null ? 2 : few(r) ? 1 : 0);
@@ -1172,13 +1140,14 @@ drawSized('rank-houses', (box) => {
     };
     const wrap = el('div', 'rk-list');
     const line = (r, n, cls, name, thumb, href) => {
+      if (r.listing_id) { const b = el('span', 'zb'); b.append(zDot(r.size), document.createTextNode(r.size + ' BR')); name = [el('span', 'rk-nt', name), b]; } else name = [zName(r.size), document.createTextNode(' average')];
       const row = el('div', 'rk-row' + (cls ? ' ' + cls : '')), b = el('div', 'rk-b'), mm = el('div', 'rk-ms');
       const pv = r.avg_booked_price, ps = r.booked_priced;
       mm.append(
         metric('Avg booked price', pv != null ? usd(pv) : '–', pv != null ? (pv / maxV) * 100 : 0,
           ps ? (ps < RANK_MIN ? 'only ' : '') + ps + (ps === 1 ? ' night' : ' nights') + ' priced' : r.booked_nights ? 'no price seen yet' : 'no bookings', rankState.sort === 'price', ps && ps < RANK_MIN ? 'few' : null),
         metric('Nights booked', r.booked_pct != null ? r.booked_pct + '%' : '–', r.booked_pct, r.booked_nights != null ? r.booked_nights + ' of ' + r.nights : '', rankState.sort === 'booked', null));
-      b.append(href ? extLink(href, 'rk-name rk-a', name) : el('div', 'rk-name', name), mm);
+      b.append(href ? extLink(href, 'rk-name rk-a', ...name) : (() => { const e = el('div', 'rk-name'); e.append(...name); return e; })(), mm);
       row.append(el('span', 'rk-n', n), href ? extLink(href, 'rk-tl', thumb) : thumb, b);
       return row;
     };
@@ -1188,28 +1157,22 @@ drawSized('rank-houses', (box) => {
       if (ranked) k++;
       wrap.appendChild(line(r, ranked ? String(k) : '–', r.mine === '1' ? 'me' : null, r.mine === '1' ? 'Your house' : r.listing, thumbImg(r.thumb, 'rk-th'), roomUrl(r.listing_id)));
     }
-    const S = MS[rankState.month];
-    if (S) {
-      const peers = rows.filter((r) => r.mine !== '1');
-      wrap.appendChild(line({ avg_booked_price: S.peer_booked_price, booked_priced: S.peer_booked_priced, booked_pct: S.peer_booked_pct,
-        booked_nights: peers.reduce((a, r) => a + r.booked_nights, 0), nights: peers.reduce((a, r) => a + r.nights, 0) }, '', 'peer', 'Typical peer', el('span', 'rk-th rk-pt')));
-    }
+    for (const r of inView.filter((x) => !x.listing_id)) wrap.appendChild(line(r, '', 'peer', '', el('span', 'rk-z')));
     box.appendChild(wrap);
     if (rows.some((r) => few(r) || (r.booked_nights && r.avg_booked_price == null)))
-      box.appendChild(el('div', 'rk-note', 'Gray prices rest on fewer than ' + RANK_MIN + ' booked nights with a known price, so they rank after the others. Nights booked before tracking began (' + (sizeView.size === '6' ? 'Nov 23' : 'Dec 22') + ') have no price; this fills in as the checks pile up.'));
+      box.appendChild(el('div', 'rk-note', 'Gray prices rest on fewer than ' + RANK_MIN + ' booked nights with a known price, so they rank after the others. Nights booked before tracking began (Nov 23 for 6 bedrooms, Dec 22 for 5 and 7) have no price; this fills in as the checks pile up.'));
   };
   paint();
 });
 
-drawSized('news-feed', (box) => {
+dash.draw('news-feed', (box) => {
   setYou();
   const ud = dash.data('updates'), bl = dash.data('bylisting');
   box.replaceChildren();
   if (ud.status === 'error') { box.appendChild(el('div', 'empty', 'The changes could not be worked out from the data.')); return; }
   if (ud.status !== 'ok' || !ud.data) return;
   const ORDER = { booked: 0, reopened: 1, price: 2 };
-  const sz = bl.status === 'ok' && bl.data ? Object.fromEntries(bl.data.map((l) => [l.listing_id, l.bedrooms])) : {};
-  const U = ud.data.filter((u) => u.mine === '1' || (sz[u.listing_id] || '6') === sizeView.size).sort((a, b) => (a.detected !== b.detected ? (a.detected > b.detected ? -1 : 1) : a.type !== b.type ? ORDER[a.type] - ORDER[b.type]
+  const U = ud.data.slice().sort((a, b) => (a.detected !== b.detected ? (a.detected > b.detected ? -1 : 1) : a.type !== b.type ? ORDER[a.type] - ORDER[b.type]
     : a.mine !== b.mine ? (a.mine === '1' ? -1 : 1) : a.first_night < b.first_night ? -1 : a.first_night > b.first_night ? 1 : 0));
   if (!U.length) { box.appendChild(el('div', 'empty', 'Nothing yet. News shows up here once two daily checks differ.')); return; }
   const info = bl.status === 'ok' && bl.data ? Object.fromEntries(bl.data.map((l) => [l.listing_id, l])) : {};
@@ -1229,20 +1192,23 @@ drawSized('news-feed', (box) => {
   const paint = () => {
     const keepScroll = hrow ? hrow.scrollLeft : 0;
     box.replaceChildren();
-    const byHouse = (x) => feedState.house === 'all' || x.listing_id === feedState.house;
-    const f = el('div', 'ffilters'), trow = el('div', 'fchips'); trow.setAttribute('role', 'group'); trow.setAttribute('aria-label', 'Filter by kind of change');
+    const bySize = (x) => feedState.size === 'all' || (x.size === feedState.size && x.mine !== '1');
+    const byHouse = (x) => bySize(x) && (feedState.house === 'all' || x.listing_id === feedState.house);
+    const f = el('div', 'ffilters'), trow = el('div', 'fchips'), zrow = el('div', 'fchips'); zrow.setAttribute('role', 'group'); zrow.setAttribute('aria-label', 'Filter by size');
+    for (const z of ['all', ...SIZES]) zrow.appendChild(chip(z === 'all' ? 'All sizes' : z + ' BR', cnt((x) => z === 'all' || (x.size === z && x.mine !== '1')), feedState.size === z, null, () => { feedState.size = z; feedState.house = 'all'; feedState.shown = FEED_STEP; paint(); }, z === 'all' ? null : zDot(z)));
+    trow.setAttribute('role', 'group'); trow.setAttribute('aria-label', 'Filter by kind of change');
     for (const [k, label] of FEED_TYPES) trow.appendChild(chip(label, cnt((x) => byHouse(x) && (k === 'all' || x.type === k)), feedState.type === k, null, () => { feedState.type = k; feedState.shown = FEED_STEP; paint(); }));
     hrow = el('div', 'fchips'); hrow.setAttribute('role', 'group'); hrow.setAttribute('aria-label', 'Filter by house');
-    hrow.appendChild(chip('All houses', U.length, feedState.house === 'all', null, () => { feedState.house = 'all'; feedState.shown = FEED_STEP; paint(); }));
-    for (const h of houses) {
+    hrow.appendChild(chip('All houses', cnt(bySize), feedState.house === 'all', null, () => { feedState.house = 'all'; feedState.shown = FEED_STEP; paint(); }));
+    for (const h of houses.filter((q) => bySize(q.u))) {
       const mine = h.u.mine === '1';
       hrow.appendChild(chip(mine ? 'You' : h.u.listing, h.n, feedState.house === h.id, mine ? 'me' : null, () => { feedState.house = feedState.house === h.id ? 'all' : h.id; feedState.shown = FEED_STEP; paint(); }, thumbImg(h.u.thumb, 'fth')));
     }
-    f.append(trow, hrow); box.appendChild(f);
+    f.append(zrow, trow, hrow); box.appendChild(f);
     hrow.scrollLeft = keepScroll;
     const list = U.filter((x) => byHouse(x) && (feedState.type === 'all' || x.type === feedState.type));
     const wrap = el('div', 'flist');
-    if (!list.length) wrap.appendChild(el('div', 'xnone', 'Nothing of this kind yet' + (feedState.house === 'all' ? '.' : ' for this house.')));
+    if (!list.length) wrap.appendChild(el('div', 'xnone', feedState.size !== 'all' && !U.some(bySize) ? 'No changes yet. The ' + feedState.size + '-bedroom houses were first checked on Dec 22, so changes show from the next check on.' : 'Nothing of this kind yet' + (feedState.house === 'all' ? '.' : ' for this house.')));
     let day = null;
     for (const u of list.slice(0, feedState.shown)) {
       if (u.detected !== day) {
@@ -1270,47 +1236,48 @@ drawSized('news-feed', (box) => {
   paint();
 });
 
-drawSized('booked-chart', (box) => {
+// One strip per size, on the same nights: a full-height bar means every house of that size is booked.
+dash.draw('booked-chart', (box) => {
   setYou();
   const paint = () => {
-    const d = ofSize(dash.data('chartdays'));
+    const d = dash.data('chartdays');
     if (d.status !== 'ok' || !d.data || !d.data.length) { failText(box, 'chartdays'); return; }
     box.replaceChildren();
-    const act = gapActions();
-    const rows = viewRows(d);
+    const plan = planBy(), rows = viewRows(d);
     box.appendChild(rangeChips(rows.months));
     const plot = el('div'); box.appendChild(plot);
-    const W = Math.max(280, box.clientWidth), narrow = W < 500, H = narrow ? 190 : 220, m = { t: 10, r: 8, b: 24, l: narrow ? 28 : 34 };
-    const svg = d3.select(plot).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Number of peer houses booked each night; shaded nights are ones your house is still open');
+    const W = Math.max(280, box.clientWidth), narrow = W < 500, sh = narrow ? 52 : 64, gap = 16, m = { t: 8, r: 8, b: 24, l: 44 }, H = m.t + SIZES.length * sh + (SIZES.length - 1) * gap + m.b;
+    const svg = d3.select(plot).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Share of 5-, 6- and 7-bedroom houses booked each night; shaded nights are ones your house is still open');
     const x = d3.scaleUtc().domain([rows[0].t, new Date(+rows[rows.length - 1].t + 864e5)]).range([m.l, W - m.r]);
-    const dx = x(new Date(+rows[0].t + 864e5)) - x(rows[0].t), gap = Math.min(2, dx * 0.2);
-    const maxP = d3.max(rows, (r) => r.peers) || 1;
-    const y = d3.scaleLinear().domain([0, maxP]).range([H - m.b, m.t]);
+    const dx = x(new Date(+rows[0].t + 864e5)) - x(rows[0].t), pad = Math.min(2, dx * 0.2);
     pastLayer(svg, rows, x, dx, m.t, H - m.b, false);
-    svg.append('g').selectAll('rect').data(rows.filter((r) => r.me_open && !r.past)).join('rect').attr('x', (r) => x(r.t)).attr('width', dx).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', (r) => ACT_FILL[act[r.night]] || 'var(--you)').style('opacity', 0.14);
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(Math.min(maxP, 4)).tickFormat(d3.format('d')).tickSize(-(W - m.l - m.r))).call((a) => a.select('.domain').remove()).call((a) => a.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
-    const bars = svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.t) + gap / 2).attr('width', Math.max(1, dx - gap))
-      .attr('y', (r) => y(r.peers_booked)).attr('height', (r) => y(0) - y(r.peers_booked)).attr('rx', Math.min(2, dx / 4)).style('fill', 'var(--cds-chart-muted)');
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(narrow ? (rows.length > 45 ? 4 : 5) : 8).tickFormat(fmtDay).tickSizeOuter(0)).call(axisStyle);
+    openShade(svg, rows, x, dx, m.t, H - m.b, plan);
+    const bars = [];
+    SIZES.forEach((z, i) => {
+      const top = m.t + i * (sh + gap), y = d3.scaleLinear().domain([0, 1]).range([top + sh, top]), has = rows.filter((r) => r['houses_' + z]), n = d3.max(has, (r) => r['houses_' + z]) || 0;
+      for (const v of [0, 1]) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).style('stroke', v ? 'var(--cds-chart-grid)' : 'var(--cds-chart-axis)');
+      svg.append('text').attr('x', 0).attr('y', top + sh / 2).text(z + ' BR').style('font-size', '12px').style('font-weight', 600).style('fill', 'var(--color-fg)');
+      svg.append('text').attr('x', 0).attr('y', top + sh / 2 + 14).text(n ? n + ' houses' : '').style('font-size', '10px');
+      bars.push(svg.append('g').selectAll('rect').data(has).join('rect').attr('x', (r) => x(r.t) + pad / 2).attr('width', Math.max(1, dx - pad)).attr('y', (r) => y(r['booked_' + z] / r['houses_' + z])).attr('height', (r) => y(0) - y(r['booked_' + z] / r['houses_' + z]))
+        .attr('rx', Math.min(2, dx / 4)).style('fill', Z_FILL[z]));
+    });
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(narrow ? (rows.length > 45 ? 4 : 5) : 8).tickFormat(fmtDay).tickSizeOuter(0)).call((a) => { a.select('.domain').remove(); a.selectAll('.tick text').filter((t) => x(t) > W - 24).attr('text-anchor', 'end'); }).call(axisStyle);
     const hair = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--color-fg)').style('stroke-width', 1).style('opacity', 0);
     const { info, byNight } = nightData();
     const panel = el('div', 'npanel'); box.appendChild(panel);
     const select = () => {
       const r = rows.byN[chartView.night]; if (!r) return;
       hair.attr('x1', x(r.t) + dx / 2).attr('x2', x(r.t) + dx / 2).style('opacity', 0.45);
-      bars.style('fill', (b) => (b === r ? 'var(--color-fg)' : 'var(--cds-chart-muted)')).style('opacity', (b) => (b === r ? 0.75 : 1));
-      const p = el('div', 'bk-p');
-      p.appendChild(el('div', null, r.peers_booked + ' of ' + r.peers + ' peers booked' + (r.past ? ' by then' : '')));
-      const xs = (byNight[r.night] || []).filter((z) => info[z.listing_id] && info[z.listing_id].mine !== '1');
-      for (const [label, list] of [['Booked', xs.filter((z) => +z.open !== 1)], [r.past ? 'Not booked' : 'Still open', xs.filter((z) => +z.open === 1)]]) {
-        if (!list.length) continue;
-        p.appendChild(el('div', 'bk-s', label));
-        const w = el('div', 'bk-chips');
-        for (const z of list) { const L = info[z.listing_id], href = roomUrl(L.listing_id, +z.open === 1 && !r.past && !+z.stuck ? r.night : null); w.appendChild(href ? extLink(href, 'bk-chip', thumbOf(L), el('span', null, L.listing)) : el('span', 'bk-chip', L.listing)); }
-        p.appendChild(w);
+      for (const g of bars) g.style('opacity', (b) => (b === r ? 1 : 0.62));
+      const p = el('div', 'bk-p'), xs = (byNight[r.night] || []).filter((q) => info[q.listing_id] && info[q.listing_id].mine !== '1');
+      for (const z of SIZES) {
+        const g = el('div', 'bk-g'), h = el('div', 'nt-s'), w = el('div', 'bk-chips'), list = xs.filter((q) => info[q.listing_id].bedrooms === z).sort((a, b) => a.open - b.open);
+        h.append(zName(z), document.createTextNode(r['houses_' + z] ? r['booked_' + z] + ' of ' + r['houses_' + z] + ' booked' + (r.past ? ' by then' : '') : 'not tracked that night')); g.appendChild(h);
+        for (const q of list) { const L = info[q.listing_id], open = +q.open === 1; w.appendChild(extLink(roomUrl(L.listing_id, open && !r.past && !+q.stuck ? r.night : null), 'bk-chip' + (open ? '' : ' on'), thumbOf(L), el('span', null, L.listing))); }
+        if (list.length) g.appendChild(w); p.appendChild(g);
       }
-      panel.replaceChildren(nightNav(rows, r, navSub(r, act)), p);
-      steadyPanel(panel, 'booked', W);
+      panel.replaceChildren(nightNav(rows, r, navSub(r, plan)), p, el('div', 'nhint', 'Dark = booked, light = still open.'));
+      steadyPanel(panel, 'booked' + chartView.range, W);
     };
     chartHooks.booked = { paint, select };
     bindPick(svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent'), svg, rows, m.l, dx);
