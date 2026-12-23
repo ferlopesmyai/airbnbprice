@@ -229,6 +229,7 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .z5{background:var(--z5)}.pp .z6{background:var(--z6)}.pp .z7{background:var(--z7)}
 .pp .zn{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .pp .zb{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;color:var(--color-fg-muted);white-space:nowrap;flex:none}
+.pp .sw-open{background:color-mix(in srgb,var(--you) 20%,transparent);height:14px}
 .pp .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:14px;align-items:start}
 .pp .shots:empty{min-height:320px}
 .pp .shot{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;padding:12px 12px 10px;min-width:0;box-sizing:border-box;max-width:560px;width:100%}
@@ -303,8 +304,8 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 
   <section id="by-date">
     <h2>Night by night</h2>
-    <p class="sub">Your price on open nights against the average of each size. Pick a month to zoom in. Tap the chart, or slide sideways, to see every house that night.</p>
-    <div class="legend"><span><i class="sw sw-me"></i>Your price</span><span><i class="sw z5"></i>5 BR</span><span><i class="sw z6"></i>6 BR</span><span><i class="sw z7"></i>7 BR</span></div>
+    <p class="sub">Your price against the average of each size. A blue background means your house is open that night. No background means it is booked, or the gap is too short to book. Pick a month to zoom in, and tap a night to see every house.</p>
+    <div class="legend"><span><i class="sw sw-me"></i>Your price</span><span><i class="sw z5"></i>5 BR</span><span><i class="sw z6"></i>6 BR</span><span><i class="sw z7"></i>7 BR</span><span><i class="sw sw-open"></i>You are open</span></div>
     <div class="chart" data-draw="date-chart" data-source="chartdays"></div>
   </section>
 
@@ -890,6 +891,7 @@ dash.draw('date-chart', (box) => {
     const ymax = d3.max(rows, (r) => Math.max(r.mine_shown || 0, ...SIZES.map((z) => r['avg_' + z] || 0))) || 1;
     const y = d3.scaleLinear().domain([0, ymax * 1.08]).nice().range([H - m.b, m.t]), many = rows.length > 45;
     pastLayer(svg, rows, x, dx, m.t, H - m.b, true);
+    openShade(svg, rows, x, dx, m.t, H - m.b);
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(narrow ? (many ? 4 : 5) : 8).tickFormat(fmtDay).tickSizeOuter(0)).call(axisStyle);
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(narrow ? 4 : 5).tickFormat(usd).tickSize(-(W - m.l - m.r))).call((a) => a.select('.domain').remove()).call((a) => a.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
     const ends = [];
