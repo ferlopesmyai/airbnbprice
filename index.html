@@ -230,6 +230,10 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 .pp .zn{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .pp .zb{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;color:var(--color-fg-muted);white-space:nowrap;flex:none}
 .pp .sw-open{background:color-mix(in srgb,var(--you) 20%,transparent);height:14px}
+.pp .rk-ms.one{grid-template-columns:minmax(0,1fr)}
+.pp .rk-ms.one .rk-m{display:grid;grid-template-columns:2.9em minmax(0,1fr) auto;align-items:center;gap:8px}
+.pp .rk-ms.one .rk-l{display:none}
+.pp .rk-ms.one .rk-t{height:6px;border-radius:3px}
 .pp .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:14px;align-items:start}
 .pp .shots:empty{min-height:320px}
 .pp .shot{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;padding:12px 12px 10px;min-width:0;box-sizing:border-box;max-width:560px;width:100%}
@@ -317,7 +321,7 @@ body{margin:0;background:var(--bg);color:var(--color-fg);padding:max(16px,env(sa
 
   <section id="rank">
     <h2>House ranking</h2>
-    <p class="sub">All sizes together, or one size at a time: the share of nights booked and the average price those nights likely sold for. <b class="you-k">Blue</b> is you.</p>
+    <p class="sub">Ranked by the share of nights booked, for all sizes together or one at a time. Houses with the same share get the same place. <b class="you-k">Blue</b> is you.</p>
     <div class="rk" data-draw="rank-houses" data-source="rankmonth"></div>
   </section>
 
@@ -981,6 +985,9 @@ const feedItem = (u) => {
   return it;
 };
 
+// Booked price is hidden for now: most houses were already booked when tracking began, so too few nights have a price. Set to true to
+// bring back the price column, its sort button and its note.
+const SHOW_BOOKED_PRICE = false;
 const RANK_MIN = 5, rankState = { month: null, sort: 'booked', view: 'all' };
 dash.draw('rank-houses', (box) => {
   setYou();
@@ -1007,8 +1014,8 @@ dash.draw('rank-houses', (box) => {
       tabs.appendChild(t);
     }
     const bar = el('div', 'rk-bar'), srt = el('div', 'rk-sort');
-    srt.appendChild(el('span', null, 'Ranked by'));
-    for (const [k, label] of [['price', 'Booked price'], ['booked', 'Nights booked']]) {
+    if (SHOW_BOOKED_PRICE) srt.appendChild(el('span', null, 'Ranked by'));
+    for (const [k, label] of SHOW_BOOKED_PRICE ? [['price', 'Booked price'], ['booked', 'Nights booked']] : []) {
       const c = el('button', 'fchip', label); c.type = 'button'; c.setAttribute('aria-pressed', String(rankState.sort === k));
       c.addEventListener('click', () => { rankState.sort = k; paint(); }); srt.appendChild(c);
     }
@@ -1018,17 +1025,17 @@ dash.draw('rank-houses', (box) => {
       c.addEventListener('click', () => { rankState.view = v; paint(); }); zs.appendChild(c);
     }
     const inView = d.data.filter((r) => r.month === rankState.month && r.view === rankState.view), rows = inView.filter((r) => r.listing_id);
-    if (!rows.length) { bar.appendChild(srt); box.append(tabs, zs, bar, el('div', 'empty', 'The ' + rankState.view + '-bedroom houses were not tracked that month. Tracking began Dec 22.')); tabs.scrollLeft = keep; return; }
+    if (!rows.length) { if (SHOW_BOOKED_PRICE) bar.appendChild(srt); box.append(tabs, zs, bar, el('div', 'empty', 'The ' + rankState.view + '-bedroom houses were not tracked that month. Tracking began Dec 22.')); tabs.scrollLeft = keep; return; }
     const r0 = rows[0], d1 = +r0.first_night.slice(8), d2 = +r0.last_night.slice(8), full = d1 === 1 && d2 === monthDays(r0.month);
     const ctx = (full ? 'All of ' + d3.utcFormat('%B')(P(r0.month + '-01')) : fmtDay(P(r0.first_night)) + (d1 === d2 ? '' : '–' + d2)) + ' · ' + (d2 - d1 + 1) + ' nights'
       + (r0.partial ? ' tracked for ' + (r0.view === 'all' ? 'every size' : 'this size') : '') + (r0.past ? ' · how they ended' : r0.as_of ? ' · as of the ' + fmtDay(P(r0.as_of)) + ' check' : '');
-    bar.append(srt, el('span', 'rk-ctx', ctx));
+    if (SHOW_BOOKED_PRICE) bar.appendChild(srt); bar.appendChild(el('span', 'rk-ctx', ctx));
     box.append(tabs, zs, bar);
     tabs.scrollLeft = keep;
     const few = (r) => r.avg_booked_price != null && r.booked_priced < RANK_MIN;
     const grp = (r) => (r.avg_booked_price == null ? 2 : few(r) ? 1 : 0);
     const byPrice = (a, b) => grp(a) - grp(b) || (b.avg_booked_price ?? -1) - (a.avg_booked_price ?? -1) || (b.booked_pct ?? -1) - (a.booked_pct ?? -1);
-    const byBooked = (a, b) => (b.booked_pct ?? -1) - (a.booked_pct ?? -1) || grp(a) - grp(b) || (b.avg_booked_price ?? -1) - (a.avg_booked_price ?? -1);
+    const byBooked = (a, b) => (b.booked_pct ?? -1) - (a.booked_pct ?? -1) || (SHOW_BOOKED_PRICE ? grp(a) - grp(b) || (b.avg_booked_price ?? -1) - (a.avg_booked_price ?? -1) : (b.mine === '1') - (a.mine === '1') || a.size - b.size || (a.listing < b.listing ? -1 : 1));
     const list = rows.slice().sort(rankState.sort === 'price' ? byPrice : byBooked);
     const maxV = Math.max(1, ...rows.map((r) => r.avg_booked_price || 0));
     const metric = (label, val, pct, sub, on, cls) => {
@@ -1040,11 +1047,12 @@ dash.draw('rank-houses', (box) => {
     const wrap = el('div', 'rk-list');
     const line = (r, n, cls, name, thumb, href) => {
       if (r.listing_id) { const b = el('span', 'zb'); b.append(zDot(r.size), document.createTextNode(r.size + ' BR')); name = [el('span', 'rk-nt', name), b]; } else name = [zName(r.size), document.createTextNode(' average')];
-      const row = el('div', 'rk-row' + (cls ? ' ' + cls : '')), b = el('div', 'rk-b'), mm = el('div', 'rk-ms');
+      const row = el('div', 'rk-row' + (cls ? ' ' + cls : '')), b = el('div', 'rk-b'), mm = el('div', 'rk-ms' + (SHOW_BOOKED_PRICE ? '' : ' one'));
       const pv = r.avg_booked_price, ps = r.booked_priced;
-      mm.append(
+      if (SHOW_BOOKED_PRICE) mm.appendChild(
         metric('Avg booked price', pv != null ? usd(pv) : '–', pv != null ? (pv / maxV) * 100 : 0,
-          ps ? (ps < RANK_MIN ? 'only ' : '') + ps + (ps === 1 ? ' night' : ' nights') + ' priced' : r.booked_nights ? 'no price seen yet' : 'no bookings', rankState.sort === 'price', ps && ps < RANK_MIN ? 'few' : null),
+          ps ? (ps < RANK_MIN ? 'only ' : '') + ps + (ps === 1 ? ' night' : ' nights') + ' priced' : r.booked_nights ? 'no price seen yet' : 'no bookings', rankState.sort === 'price', ps && ps < RANK_MIN ? 'few' : null));
+      mm.appendChild(
         metric('Nights booked', r.booked_pct != null ? r.booked_pct + '%' : '–', r.booked_pct, r.booked_nights != null ? r.booked_nights + ' of ' + r.nights : '', rankState.sort === 'booked', null));
       b.append(href ? extLink(href, 'rk-name rk-a', ...name) : (() => { const e = el('div', 'rk-name'); e.append(...name); return e; })(), mm);
       row.append(el('span', 'rk-n', n), href ? extLink(href, 'rk-tl', thumb) : thumb, b);
@@ -1054,12 +1062,13 @@ dash.draw('rank-houses', (box) => {
     for (const r of list) {
       const ranked = rankState.sort === 'booked' ? r.booked_pct != null : r.avg_booked_price != null;
       if (ranked) k++;
-      wrap.appendChild(line(r, ranked ? String(k) : '–', r.mine === '1' ? 'me' : null, r.mine === '1' ? 'Your house' : r.listing, thumbImg(r.thumb, 'rk-th'), roomUrl(r.listing_id)));
+      const place = SHOW_BOOKED_PRICE ? k : 1 + rows.filter((q) => (q.booked_pct ?? -1) > r.booked_pct).length; // without a price to split them, equal shares get the same place
+      wrap.appendChild(line(r, ranked ? String(place) : '–', r.mine === '1' ? 'me' : null, r.mine === '1' ? 'Your house' : r.listing, thumbImg(r.thumb, 'rk-th'), roomUrl(r.listing_id)));
     }
     for (const r of inView.filter((x) => !x.listing_id)) wrap.appendChild(line(r, '', 'peer', '', el('span', 'rk-z')));
     box.appendChild(wrap);
     if (rows.some((r) => few(r) || (r.booked_nights && r.avg_booked_price == null)))
-      box.appendChild(el('div', 'rk-note', 'Gray prices rest on fewer than ' + RANK_MIN + ' booked nights with a known price, so they rank after the others. Nights booked before tracking began (Nov 23 for 6 bedrooms, Dec 22 for 5 and 7) have no price; this fills in as the checks pile up.'));
+      if (SHOW_BOOKED_PRICE) box.appendChild(el('div', 'rk-note', 'Gray prices rest on fewer than ' + RANK_MIN + ' booked nights with a known price, so they rank after the others. Nights booked before tracking began (Nov 23 for 6 bedrooms, Dec 22 for 5 and 7) have no price; this fills in as the checks pile up.'));
   };
   paint();
 });
